@@ -51,6 +51,7 @@ React ◄──────────── JSON ◄──── Mapper ◄─
 | Desempate determinista por nombre de nodo | Orden de inserción | Reproducibilidad (CA-9) |
 | Spring Boot 4.1.x + Java 21, starter `spring-boot-starter-webmvc` | Spring Boot 3.5 | 3.5 ya no recibe parches gratuitos (ADR-004). Verificar nombres de starters en start.spring.io |
 | Errores de forma de petición vs. dominio | Validar todo en el controlador | `INVALID_REQUEST` se genera en la API para JSON ausente/malformado; los errores del grafo siguen siendo `InvalidGraphException` del motor y se reenvían con sus `details` |
+| Medición de RNF-2 (T12) | Medir solo `DijkstraSolver` | Se mide la respuesta HTTP real del endpoint: incluye parseo del grafo y serialización, que son parte de «respuesta». Se usa un grafo determinista de 1 000 nodos / 5 000 aristas, 1 calentamiento + 5 mediciones y mediana < 200 ms |
 
 Tailwind CSS y TanStack Query **no** se incorporan en T01: se evaluarán y justificarán en esta sección cuando se ejecuten T13 y T14 (principio 6 de la constitución). Tampoco se añade `spring-boot-starter-validation`: las validaciones del dominio viven en `routing-engine` (`data-model.md`).
 
@@ -75,6 +76,7 @@ Opciones evaluadas:
 - **RNF-1:** regla implementada como test JUnit en `routing-engine` que escanea `src/main/java/**/*.java` y falla si aparece un import de `org.springframework.` o `jakarta.persistence.`. No añade dependencias: el motor sigue limitado a JDK + JUnit (`docs/tech.md`).
 - **RNF-4:** `jacoco-maven-plugin` 0.8.16 en `routing-engine` como plugin de build/test (sin dependencias en producción): `prepare-agent`, `report` y `check` con regla `LINE COVEREDRATIO >= 0.80` sobre el módulo. `mvn verify` falla si la cobertura de líneas baja del 80 %.
 - API: tests del mapper (T09) y de integración del endpoint (T11: 200, 400, sin camino). Se usa `spring-boot-starter-test` en scope `test` (versión gestionada por Spring Boot 4.1.3), ya previsto en `docs/tech.md` para Spring Boot Test; no sustituye a las validaciones del motor ni añade dependencias en producción.
+- **RNF-2 (T12):** test de integración contra el endpoint real con Tomcat embebido. El grafo se genera con semilla fija (1 000 nodos, 5 000 aristas únicas, sin bucles, con una cadena que garantiza camino de `N000` a `N999`). Tras 1 calentamiento se miden 5 peticiones con `System.nanoTime()` y se exige mediana < 200 ms; cada petición debe devolver `SOLVED` para no medir una salida temprana de error. No se añaden dependencias: se reutiliza `java.net.http.HttpClient`.
 - Frontend: tests de componentes para creación de nodos/aristas y resaltado.
 - Manual: guion de la sección 9 de la spec.
 
@@ -84,3 +86,4 @@ Opciones evaluadas:
 |---|---|
 | UI de edición de grafos consume más tiempo que el algoritmo | Limitar a clic para crear, formulario para peso; sin arrastrar |
 | Confusión entre grafo dirigido y no dirigido en fases futuras | Modelo interno con arcos; ADR en Fase 3 si cambia |
+| El test de RNF-2 es sensible a la carga de la máquina | 1 calentamiento y mediana de 5 peticiones en localhost; el arranque del contexto Spring queda fuera de la medición |
