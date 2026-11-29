@@ -4,7 +4,7 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 
 ## Preparación
 - [x] **T01** Crear proyecto Maven multi-módulo (`routing-engine`, `routelab-api`) y proyecto `routelab-web` (Vite + React + TS). Verifica: `mvn test` y `npm run dev` arrancan vacíos.
-- [ ] **T02** Configurar regla que impida imports de Spring en `routing-engine` (p. ej. test ArchUnit o Enforcer). Valida **RNF-1**.
+- [x] **T02** Configurar regla que impida imports de Spring y JPA en `routing-engine` mediante un test JUnit de escaneo de fuentes (sin dependencias nuevas). Valida **RNF-1**.
 
 ## Motor
 - [ ] **T03** Modelo `Graph`, `Node`, `Edge` con validaciones. Valida **RF-1, RF-2, CA-4, CA-5, CA-6**.

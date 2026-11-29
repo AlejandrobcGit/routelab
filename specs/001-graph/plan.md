@@ -71,6 +71,7 @@ Opciones evaluadas:
 ## 6. Estrategia de pruebas
 
 - Motor: tests unitarios según skill `routing-tests` (CA-1…CA-6, CA-9, casos límite).
+- **RNF-1:** regla implementada como test JUnit en `routing-engine` que escanea `src/main/java/**/*.java` y falla si aparece un import de `org.springframework.` o `jakarta.persistence.`. No añade dependencias: el motor sigue limitado a JDK + JUnit (`docs/tech.md`).
 - API: tests de integración del endpoint (200, 400, sin camino).
 - Frontend: tests de componentes para creación de nodos/aristas y resaltado.
 - Manual: guion de la sección 9 de la spec.
