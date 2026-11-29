@@ -33,7 +33,7 @@ Grafos, vértices, aristas, pesos, listas de adyacencia, Dijkstra, `PriorityQueu
 - **RNF-1** El motor no depende de Spring (constitución, principio 2).
 - **RNF-2** Respuesta en menos de 200 ms para grafos de hasta 1 000 nodos y 5 000 aristas.
 - **RNF-3** Resultado determinista ante empates de coste.
-- **RNF-4** Cobertura del motor ≥ 80 %.
+- **RNF-4** Cobertura de líneas del motor ≥ 80 %, medida con JaCoCo.
 
 ## 6. Criterios de aceptación
 

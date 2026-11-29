@@ -24,6 +24,7 @@ Principio: las tecnologías se añaden cuando exista una necesidad funcional rea
 - Solver especializado (Fase 8, candidato a decidir en ADR)
 
 ## Calidad e infraestructura
+- JaCoCo 0.8.16 (cobertura de líneas del motor; plugin de build, no dependencia)
 - JUnit 5, tests de integración (Spring Boot Test; `RestTestClient` disponible en Boot 4)
 - Vitest / React Testing Library en frontend
 - Docker (cuando haya PostgreSQL)
@@ -35,6 +36,8 @@ Principio: las tecnologías se añaden cuando exista una necesidad funcional rea
 | Módulo | Responsabilidad | Dependencias permitidas |
 |---|---|---|
 | `routing-engine` | Grafos, algoritmos, restricciones, costes | Solo JDK (+ JUnit en test) |
+
+JaCoCo se declara como plugin de build en `routing-engine`, no como dependencia: el motor sigue limitado a JDK + JUnit en tiempo de test.
 | `routelab-api` | REST, validación, persistencia, orquestación | `routing-engine`, Spring |
 | `routelab-web` | UI | npm |
 

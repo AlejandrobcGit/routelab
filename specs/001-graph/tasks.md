@@ -12,7 +12,7 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 - [x] **T05** `ShortestPathResult` y `PathStatus` según `data-model.md`.
 - [x] **T06** `DijkstraSolver` con `PriorityQueue`. Valida **CA-1, RF-8**.
 - [x] **T07** Tests del solver: CA-2, CA-3, CA-9, empates, peso 0, grafo lineal (ver `docs/algorithms/dijkstra.md` §7).
-- [ ] **T08** Comprobar cobertura ≥ 80 % del motor. Valida **RNF-4**.
+- [x] **T08** Comprobar cobertura ≥ 80 % del motor. Valida **RNF-4**.
 
 ## API
 - [ ] **T09** DTOs y `GraphMapper` según `contracts/api.md`.
