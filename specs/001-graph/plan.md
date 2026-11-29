@@ -1,0 +1,83 @@
+# Plan 001 — RouteLab Graph
+
+**Spec:** `spec.md` · **Estado:** Borrador
+
+## 1. Verificación contra la constitución
+
+- [x] **P1** Fase funcional y demostrable → API + UI completas.
+- [x] **P2** Motor desacoplado → módulo `routing-engine` Java puro.
+- [x] **P3** Algoritmo propio → Dijkstra implementado a mano (ADR-002).
+- [x] **P4** Comprensión previa → `docs/algorithms/dijkstra.md` ya existe.
+- [x] **P5** Resultados explicables → `ShortestPathResult` con estado y motivo.
+- [x] **P6** Tecnología bajo demanda → sin base de datos; el grafo viaja en cada petición.
+
+## 2. Arquitectura
+
+```
+routelab/
+├── routing-engine/
+│   └── src/main/java/com/routelab/engine/
+│       ├── graph/       Graph, Node, Edge
+│       ├── algorithm/   DijkstraSolver
+│       └── result/      ShortestPathResult, PathStatus
+├── routelab-api/
+│   └── src/main/java/com/routelab/api/
+│       ├── graph/       GraphController, DTOs, GraphMapper
+│       └── error/       ApiExceptionHandler
+└── routelab-web/
+    └── src/              GraphEditor, ResultPanel, api client, tipos
+```
+
+Flujo:
+
+```
+React ──POST /api/graph/shortest-path──► Controller ──► Mapper ──► Graph
+                                                                    │
+                                              DijkstraSolver ◄──────┘
+                                                    │
+React ◄──────────── JSON ◄──── Mapper ◄── ShortestPathResult
+```
+
+## 3. Decisiones técnicas
+
+| Decisión | Alternativa descartada | Motivo |
+|---|---|---|
+| Lista de adyacencia (`Map<String, List<Edge>>`) | Matriz de adyacencia | Grafos dispersos; es la estructura natural para Dijkstra |
+| `PriorityQueue` con reinserción | Decrease-key propio | Java no lo ofrece; misma complejidad asintótica |
+| Grafo completo enviado en cada petición | Estado en servidor / BD | API sin estado; evita persistencia prematura (P6) |
+| Arista no dirigida modelada como dos arcos | Tipo especial de arista | Reutilizable cuando se necesiten grafos dirigidos |
+| Pesos como `double` ≥ 0 validados al construir | Pesos enteros | Distancias decimales futuras |
+| Resultado como tipo sellado/enum de estado | Excepciones para "sin camino" | "Sin camino" es un resultado esperado, no un fallo |
+| Desempate determinista por nombre de nodo | Orden de inserción | Reproducibilidad (CA-9) |
+| Spring Boot 4.1.x + Java 21, starter `spring-boot-starter-webmvc` | Spring Boot 3.5 | 3.5 ya no recibe parches gratuitos (ADR-004). Verificar nombres de starters en start.spring.io |
+
+Tailwind CSS y TanStack Query **no** se incorporan en T01: se evaluarán y justificarán en esta sección cuando se ejecuten T13 y T14 (principio 6 de la constitución). Tampoco se añade `spring-boot-starter-validation`: las validaciones del dominio viven en `routing-engine` (`data-model.md`).
+
+## 4. Complejidad esperada
+
+Dijkstra: tiempo O((V+E) log V), espacio O(V+E). Detalle en `docs/algorithms/dijkstra.md`.
+
+## 5. Visualización (frontend)
+
+Opciones evaluadas:
+
+| Opción | Pros | Contras |
+|---|---|---|
+| SVG propio | Control total, aprendizaje, sin dependencias | Más trabajo |
+| React Flow | Arrastrar nodos listo | Dependencia que oculta parte del dibujo |
+
+**Propuesta:** SVG propio con layout manual (el usuario coloca los nodos con clic). Revisar si resulta demasiado costoso.
+
+## 6. Estrategia de pruebas
+
+- Motor: tests unitarios según skill `routing-tests` (CA-1…CA-6, CA-9, casos límite).
+- API: tests de integración del endpoint (200, 400, sin camino).
+- Frontend: tests de componentes para creación de nodos/aristas y resaltado.
+- Manual: guion de la sección 9 de la spec.
+
+## 7. Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| UI de edición de grafos consume más tiempo que el algoritmo | Limitar a clic para crear, formulario para peso; sin arrastrar |
+| Confusión entre grafo dirigido y no dirigido en fases futuras | Modelo interno con arcos; ADR en Fase 3 si cambia |

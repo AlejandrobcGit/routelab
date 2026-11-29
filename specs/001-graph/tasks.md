@@ -1,0 +1,45 @@
+# Tareas 001 — Graph
+
+Convención: una tarea por commit. Marcar solo si sus tests pasan.
+
+## Preparación
+- [x] **T01** Crear proyecto Maven multi-módulo (`routing-engine`, `routelab-api`) y proyecto `routelab-web` (Vite + React + TS). Verifica: `mvn test` y `npm run dev` arrancan vacíos.
+- [ ] **T02** Configurar regla que impida imports de Spring en `routing-engine` (p. ej. test ArchUnit o Enforcer). Valida **RNF-1**.
+
+## Motor
+- [ ] **T03** Modelo `Graph`, `Node`, `Edge` con validaciones. Valida **RF-1, RF-2, CA-4, CA-5, CA-6**.
+- [ ] **T04** Tests del modelo: construcción del grafo de referencia, rechazos, casos límite.
+- [ ] **T05** `ShortestPathResult` y `PathStatus` según `data-model.md`.
+- [ ] **T06** `DijkstraSolver` con `PriorityQueue`. Valida **CA-1, RF-8**.
+- [ ] **T07** Tests del solver: CA-2, CA-3, CA-9, empates, peso 0, grafo lineal (ver `docs/algorithms/dijkstra.md` §7).
+- [ ] **T08** Comprobar cobertura ≥ 80 % del motor. Valida **RNF-4**.
+
+## API
+- [ ] **T09** DTOs y `GraphMapper` según `contracts/api.md`.
+- [ ] **T10** `GraphController` + `ApiExceptionHandler` (400 con códigos de error). Valida **CA-7**.
+- [ ] **T11** Tests de integración: 200 con camino, 200 `NO_PATH`, 400 por cada código.
+- [ ] **T12** Comprobar rendimiento con 1 000 nodos / 5 000 aristas. Valida **RNF-2**.
+
+## Frontend
+- [ ] **T13** Editor: crear/eliminar nodos (clic) y aristas con peso. Valida **US-1, RF-6**.
+- [ ] **T14** Selección de origen/destino y llamada a la API con TanStack Query. Valida **US-2**.
+- [ ] **T15** Resaltado de la ruta y panel de resultado (coste, o motivo de error). Valida **US-3, US-4, CA-8**.
+- [ ] **T16** Tests de componentes (creación y resaltado).
+
+## Cierre
+- [ ] **T17** Ejecutar la verificación manual (spec §9) y anotar resultados.
+- [ ] **T18** `/analyze 1` sin hallazgos graves.
+- [ ] **T19** `/close-phase 1` → actualizar `docs/roadmap.md` y "Fase activa" en `AGENTS.md`.
+
+## Trazabilidad
+
+| Criterio | Tareas |
+|---|---|
+| CA-1 | T06, T07 |
+| CA-2, CA-3, CA-9 | T07 |
+| CA-4, CA-5, CA-6 | T03, T04 |
+| CA-7 | T10, T11 |
+| CA-8 | T15, T16, T17 |
+| RNF-1 | T02 |
+| RNF-2 | T12 |
+| RNF-4 | T08 |

@@ -1,0 +1,49 @@
+# RouteLab
+
+Plataforma para **diseñar, calcular, comparar y optimizar rutas de reparto** para uno o varios vehículos.
+
+RouteLab tiene un doble objetivo:
+
+- **Aplicación:** dado un depósito, una flota y un conjunto de entregas, encontrar cómo distribuirlas y ordenarlas con el menor coste posible respetando las restricciones.
+- **Laboratorio técnico:** aprender y aplicar grafos, TSP/VRP, heurísticas, Java, Spring Boot, React, PostgreSQL/PostGIS, testing, arquitectura y procesamiento asíncrono.
+
+## Metodología: Spec-Driven Development
+
+Las especificaciones en Markdown son la **fuente de verdad**. El código se deriva de ellas, no al revés.
+
+```
+constitution.md  →  reglas del proyecto (una vez)
+specs/00X-fase/  →  spec → plan → tasks → implementación
+```
+
+Flujo por fase (comandos de OpenCode en `.opencode/commands/`):
+
+```
+/specify N  →  revisión humana de spec.md
+/plan N     →  revisión humana de plan.md
+/tasks N
+/implement  →  repetir tarea a tarea
+/analyze N  →  comprobar coherencia
+/close-phase N
+```
+
+## Mapa de documentos
+
+| Ruta | Contenido |
+|---|---|
+| `constitution.md` | Principios no negociables |
+| `AGENTS.md` | Instrucciones para OpenCode |
+| `docs/product.md` | Visión, dominio, función objetivo, restricciones, fuera de alcance |
+| `docs/roadmap.md` | Las 10 fases y su estado |
+| `docs/tech.md` | Stack técnico |
+| `docs/glossary.md` | Glosario (TSP, VRP, CVRP, VRPTW...) |
+| `docs/decisions/` | ADRs (decisiones de arquitectura) |
+| `docs/algorithms/` | Un documento por algoritmo, previo a su implementación |
+| `specs/` | Una carpeta por fase: `spec.md`, `plan.md`, `tasks.md`... |
+| `.opencode/skills/` | Skills del flujo SDD y de conocimiento (fuente de verdad) |
+| `.opencode/commands/` | Comandos de barra para OpenCode (cargan las skills por ID) |
+| `docs/setup.md` | Guía de arranque: crear el esqueleto del proyecto |
+
+## Estado
+
+Fase activa: **001 — Graph**. Ver `docs/roadmap.md`.
