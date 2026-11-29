@@ -59,8 +59,12 @@ React ◄──────────── JSON ◄──── Mapper ◄─
 | URL del endpoint en T14 | Hardcodear `http://localhost:8080` en el cliente | Ruta relativa `/api/graph/shortest-path` + proxy de Vite a `http://localhost:8080`, con `VITE_API_BASE_URL` opcional. Evita CORS y concentra el puerto en un solo sitio |
 | Alcance del resultado en T14 | Mostrar el panel completo ya en T14 | T14 muestra solo una línea mínima (coste/camino o motivo de error) para que el flujo sea demostrable; el resaltado SVG y el panel con estilos son de T15 (CA-8) |
 | Selección de origen/destino en T14 | Aceptar cualquier texto libre | `<select>` solo con nodos existentes y se limpia la selección si se elimina el nodo. El 400 de la API se sigue mostrando para estados obsoletos (CA-7) |
+| Resaltado de la ruta (T15) | Modificar el SVG desde el componente de resultado | `GraphEditor` recibe `highlightPath?: string[]`: resalta los nodos del `path` y las aristas entre pares consecutivos (comparación no orientada, RF-3), con clase CSS y `data-highlighted="true"` para verificarlo sin depender de estilos |
+| Panel de resultado (T15) | Mantener la línea mínima de T14 | `ResultPanel` muestra `SOLVED` (coste + ruta), `NO_PATH` (`reason`) y 400 (`code`, `message` y pares `clave: valor` de `details`), además de `pending`: explicabilidad según skill `explainable-results` |
+| Estado obsoleto en T15 | Conservar el resultado tras editar el grafo | El resaltado y el panel se limpian al editar el grafo y al iniciar un nuevo cálculo (`mutation.reset()`), para no mostrar una ruta antigua |
+| Límites de tests T15/T16 | Duplicar tests de componentes | T15 cubre CA-8 de extremo a extremo en `App` con `fetch` mockeado; T16 se reorienta a tests de componentes adicionales (`ResultPanel` y resaltado en aislamiento) |
 
-Tailwind CSS **no** se incorpora en T13 ni en T14 (decisión registrada arriba). TanStack Query se justificó e incorporó en T14 con `useMutation` (decisión registrada arriba). En T13 se añadieron dependencias de **test** (`vitest`, `@testing-library/react`, `jsdom`), requeridas por §6 para poder escribir primero el test. Tampoco se añade `spring-boot-starter-validation`: las validaciones del dominio viven en `routing-engine` (`data-model.md`).
+Tailwind CSS **no** se incorpora en T13, T14 ni T15 (decisión registrada arriba). TanStack Query se justificó e incorporó en T14 con `useMutation` (decisión registrada arriba). En T13 se añadieron dependencias de **test** (`vitest`, `@testing-library/react`, `jsdom`), requeridas por §6 para poder escribir primero el test. Tampoco se añade `spring-boot-starter-validation`: las validaciones del dominio viven en `routing-engine` (`data-model.md`).
 
 ## 4. Complejidad esperada
 
@@ -84,7 +88,7 @@ Opciones evaluadas:
 - **RNF-4:** `jacoco-maven-plugin` 0.8.16 en `routing-engine` como plugin de build/test (sin dependencias en producción): `prepare-agent`, `report` y `check` con regla `LINE COVEREDRATIO >= 0.80` sobre el módulo. `mvn verify` falla si la cobertura de líneas baja del 80 %.
 - API: tests del mapper (T09) y de integración del endpoint (T11: 200, 400, sin camino). Se usa `spring-boot-starter-test` en scope `test` (versión gestionada por Spring Boot 4.1.3), ya previsto en `docs/tech.md` para Spring Boot Test; no sustituye a las validaciones del motor ni añade dependencias en producción.
 - **RNF-2 (T12):** test de integración contra el endpoint real con Tomcat embebido. El grafo se genera con semilla fija (1 000 nodos, 5 000 aristas únicas, sin bucles, con una cadena que garantiza camino de `N000` a `N999`). Tras 1 calentamiento se miden 5 peticiones con `System.nanoTime()` y se exige mediana < 200 ms; cada petición debe devolver `SOLVED` para no medir una salida temprana de error. No se añaden dependencias: se reutiliza `java.net.http.HttpClient`.
-- Frontend: tests de componentes para creación de nodos/aristas y resaltado. En T14 se prueba el cliente y el flujo de selección con `fetch` mockeado (`vi.fn`), sin MSW ni servidores de test adicionales.
+- Frontend: tests de componentes para creación de nodos/aristas y resaltado. En T14 se prueba el cliente y el flujo de selección con `fetch` mockeado (`vi.fn`), sin MSW ni servidores de test adicionales. En T15 los tests de aceptación de CA-8 se hacen en `App` (grafo de referencia, resaltado y «Coste: 5»); T16 completará los tests de componentes en aislamiento.
 - Manual: guion de la sección 9 de la spec.
 
 ## 7. Riesgos

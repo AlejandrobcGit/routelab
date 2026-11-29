@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ApiRequestError } from './graph/api'
 import { GraphEditor } from './graph/GraphEditor'
 import { PathSelection } from './graph/PathSelection'
+import { ResultPanel } from './graph/ResultPanel'
 import type { GraphData } from './graph/types'
 import { useShortestPath } from './graph/useShortestPath'
 import './App.css'
@@ -14,12 +14,17 @@ function ShortestPathScreen() {
   const [origin, setOrigin] = useState('')
   const [destination, setDestination] = useState('')
   const mutation = useShortestPath()
+  const result = mutation.data ?? null
+  // Se deriva del resultado: `reset()` al editar o un nuevo cálculo lo deja vacío sin effects.
+  const highlight = mutation.isPending || result?.status !== 'SOLVED' ? [] : result.path
 
-  // Referencia estable: el efecto de GraphEditor no debe renotificar en cada render.
+  // Referencias estables: el efecto de GraphEditor no debe renotificar en cada render.
   const endpoints = useRef({ origin, destination })
+  const reset = useRef(mutation.reset)
   useEffect(() => {
     endpoints.current = { origin, destination }
-  }, [origin, destination])
+    reset.current = mutation.reset
+  }, [origin, destination, mutation.reset])
 
   const handleGraphChange = useCallback((next: GraphData) => {
     setGraph(next)
@@ -30,15 +35,14 @@ function ShortestPathScreen() {
     if (endpoints.current.destination !== '' && !ids.has(endpoints.current.destination)) {
       setDestination('')
     }
+    // Una ruta calculada sobre un grafo que ya cambió no es válida (plan.md §3, T15).
+    reset.current()
   }, [])
-
-  const result = mutation.data
-  const error = mutation.error
 
   return (
     <main>
       <h1>RouteLab — Graph</h1>
-      <GraphEditor onChange={handleGraphChange} />
+      <GraphEditor onChange={handleGraphChange} highlightPath={highlight} />
       <PathSelection
         nodes={graph.nodes.map((node) => node.id)}
         origin={origin}
@@ -48,21 +52,7 @@ function ShortestPathScreen() {
         onCalculate={() => mutation.mutate({ graph, origin, destination })}
         disabled={mutation.isPending}
       />
-      {mutation.isPending && <p>Calculando…</p>}
-      {result?.status === 'SOLVED' && (
-        <p>
-          Coste: {result.totalCost} · {result.path.join(' → ')}
-        </p>
-      )}
-      {result?.status === 'NO_PATH' && <p>{result.reason}</p>}
-      {error instanceof ApiRequestError && (
-        <p role="alert">
-          {error.code}: {error.message}
-        </p>
-      )}
-      {error !== null && !(error instanceof ApiRequestError) && (
-        <p role="alert">No se pudo conectar con la API.</p>
-      )}
+      <ResultPanel result={result} error={mutation.error} pending={mutation.isPending} />
     </main>
   )
 }

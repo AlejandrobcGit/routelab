@@ -6,8 +6,9 @@ import './GraphEditor.css'
 const NODE_RADIUS = 14
 
 type Props = {
-  /** T14 conectará este estado con el cliente de la API. */
   onChange?: (graph: GraphData) => void
+  /** Camino devuelto por la API; se resalta sobre el SVG (T15, RF-7). */
+  highlightPath?: string[]
 }
 
 /** Clave no orientada: en esta fase A-B y B-A son la misma arista (RF-3). */
@@ -19,11 +20,22 @@ function formatWeight(weight: number) {
   return String(weight)
 }
 
+/** Aristas del camino, comparadas sin orientación porque el grafo es no dirigido (RF-3). */
+function highlightedEdgeKeys(path: string[]) {
+  const keys = new Set<string>()
+  for (let index = 0; index < path.length - 1; index++) {
+    keys.add(edgeKey(path[index], path[index + 1]))
+  }
+  return keys
+}
+
 /**
  * Editor de grafos con SVG propio y layout por clic (plan.md §5). RF-6: crear y eliminar
  * nodos y aristas y editar pesos. Los rechazos se explican en pantalla, sin lanzar excepciones.
  */
-export function GraphEditor({ onChange }: Props) {
+export function GraphEditor({ onChange, highlightPath = [] }: Props) {
+  const highlightedNodes = new Set(highlightPath)
+  const highlightedEdges = highlightedEdgeKeys(highlightPath)
   const [nodes, setNodes] = useState<GraphData['nodes']>([])
   const [edges, setEdges] = useState<GraphEdge[]>([])
   const [nameDraft, setNameDraft] = useState('')
@@ -155,34 +167,42 @@ export function GraphEditor({ onChange }: Props) {
           if (!from || !to) {
             return null
           }
+          const key = edgeKey(edge.from, edge.to)
+          const highlighted = highlightedEdges.has(key)
           return (
             <line
-              key={edgeKey(edge.from, edge.to)}
+              key={key}
               x1={from.x}
               y1={from.y}
               x2={to.x}
               y2={to.y}
-              className="graph-editor__edge"
+              aria-label={`Arista ${edge.from}-${edge.to}`}
+              data-highlighted={highlighted ? 'true' : 'false'}
+              className={`graph-editor__edge${highlighted ? ' graph-editor__edge--highlighted' : ''}`}
             />
           )
         })}
-        {nodes.map((node) => (
-          <g key={node.id}>
-            <circle
-              role="button"
-              tabIndex={0}
-              aria-label={`Nodo ${node.id}`}
-              className={`graph-editor__node${origin === node.id ? ' graph-editor__node--selected' : ''}`}
-              cx={node.x}
-              cy={node.y}
-              r={NODE_RADIUS}
-              onClick={(event) => handleNodeClick(node.id, event)}
-            />
-            <text x={node.x} y={node.y + 4} textAnchor="middle" pointerEvents="none">
-              {node.id}
-            </text>
-          </g>
-        ))}
+        {nodes.map((node) => {
+          const highlighted = highlightedNodes.has(node.id)
+          return (
+            <g key={node.id}>
+              <circle
+                role="button"
+                tabIndex={0}
+                aria-label={`Nodo ${node.id}`}
+                data-highlighted={highlighted ? 'true' : 'false'}
+                className={`graph-editor__node${origin === node.id ? ' graph-editor__node--selected' : ''}${highlighted ? ' graph-editor__node--highlighted' : ''}`}
+                cx={node.x}
+                cy={node.y}
+                r={NODE_RADIUS}
+                onClick={(event) => handleNodeClick(node.id, event)}
+              />
+              <text x={node.x} y={node.y + 4} textAnchor="middle" pointerEvents="none">
+                {node.id}
+              </text>
+            </g>
+          )
+        })}
       </svg>
 
       <p role="status">
