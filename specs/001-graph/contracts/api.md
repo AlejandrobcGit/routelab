@@ -49,8 +49,8 @@
 | `INVALID_WEIGHT` | Peso `NaN`/infinito |
 | `DUPLICATE_NODE` | Nombre repetido |
 | `UNKNOWN_NODE` | Arista, origen o destino referencia un nodo inexistente |
-| `DUPLICATE_EDGE` | Arista repetida (según PA-1) |
-| `SELF_LOOP` | Arista A→A (según PA-2) |
+| `DUPLICATE_EDGE` | Arista repetida (PA-1: se rechaza) |
+| `SELF_LOOP` | Arista A→A (PA-2: se rechaza) |
 | `EMPTY_NODE_NAME` | Nombre vacío |
 
 "Sin camino" es un **resultado válido (200)**, no un error.

@@ -51,7 +51,7 @@ Grafo de referencia: `A-B (4)`, `B-D (7)`, `A-C (2)`, `C-D (3)`.
 
 ## 7. Casos límite
 
-Grafo vacío · un único nodo · aristas duplicadas (se conserva la de menor peso o se rechaza: ver preguntas abiertas) · bucles (A→A) · peso 0 · pesos decimales · nombres con espacios o vacíos.
+Grafo vacío · un único nodo · aristas duplicadas (se rechazan con motivo) · bucles A→A (se rechazan con motivo) · peso 0 · pesos decimales · nombres con espacios o vacíos.
 
 ## 8. Fuera de alcance
 
@@ -66,7 +66,7 @@ Coordenadas, mapas, depósito, varios destinos, varios vehículos, persistencia 
 
 ## 10. Preguntas abiertas
 
-- **PA-1** Aristas duplicadas entre el mismo par: ¿rechazar o conservar la de menor peso? *(propuesta: rechazar)*
-- **PA-2** ¿Se permiten bucles A→A? *(propuesta: rechazar)*
+- **PA-1 (cerrada)** Aristas duplicadas entre el mismo par: **se rechazan** con un mensaje que identifica la arista ofensora.
+- **PA-2 (cerrada)** Bucles A→A: **se rechazan** con un mensaje que identifica el nodo ofensor.
 - **PA-3** ¿Se guarda el grafo entre sesiones? *(propuesta: no; solo en memoria, con exportar/importar JSON opcional)*
 - **PA-4** Para fases con red viaria real puede hacer falta grafo dirigido: ¿se prepara el modelo ya? *(propuesta: no; se revisa en Fase 3)*

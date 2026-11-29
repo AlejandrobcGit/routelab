@@ -29,7 +29,7 @@ ShortestPathResult
 - Nombres de nodo únicos y no vacíos.
 - Toda arista referencia nodos existentes.
 - Peso ≥ 0 y finito (no `NaN`, no infinito).
-- Sin bucles ni aristas duplicadas (pendiente de PA-1, PA-2).
+- Sin bucles ni aristas duplicadas: ambos se rechazan con motivo (PA-1 y PA-2 cerradas).
 
 ## Validación
 
