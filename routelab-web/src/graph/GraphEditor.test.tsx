@@ -22,6 +22,10 @@ function summary() {
   return screen.getByRole('status').textContent
 }
 
+function isHighlighted(label: string) {
+  return screen.getByLabelText(label).getAttribute('data-highlighted') === 'true'
+}
+
 describe('GraphEditor (US-1, RF-6)', () => {
   it('creates a node where the canvas is clicked', () => {
     render(<GraphEditor />)
@@ -117,5 +121,66 @@ describe('GraphEditor (US-1, RF-6)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar nodo B' }))
     expect(summary()).toBe('Nodos: 2 · Aristas: 0')
     expect(screen.queryByText('B — C (3)')).toBeNull()
+  })
+})
+
+describe('GraphEditor: resaltado en aislamiento (RF-7, CA-8)', () => {
+  it('resalta nodos y aristas del camino aunque vaya en sentido inverso (RF-3)', () => {
+    const { rerender } = render(<GraphEditor />)
+    addNode('A', 20, 20)
+    addNode('B', 80, 20)
+    addNode('C', 140, 20)
+    addNode('D', 200, 20)
+    setWeight('2')
+    clickNode('A')
+    clickNode('B')
+    setWeight('3')
+    clickNode('B')
+    clickNode('C')
+
+    // Las aristas se crearon A-B y B-C; el camino vuelve C→B→A.
+    rerender(<GraphEditor highlightPath={['C', 'B', 'A']} />)
+
+    expect(isHighlighted('Nodo A')).toBe(true)
+    expect(isHighlighted('Nodo B')).toBe(true)
+    expect(isHighlighted('Nodo C')).toBe(true)
+    expect(isHighlighted('Nodo D')).toBe(false)
+    expect(isHighlighted('Arista A-B')).toBe(true)
+    expect(isHighlighted('Arista B-C')).toBe(true)
+  })
+
+  it('un camino de un solo nodo resalta solo ese nodo (CA-2)', () => {
+    const { rerender } = render(<GraphEditor />)
+    addNode('A', 20, 20)
+    addNode('B', 80, 20)
+    setWeight('1')
+    clickNode('A')
+    clickNode('B')
+
+    rerender(<GraphEditor highlightPath={['A']} />)
+
+    expect(isHighlighted('Nodo A')).toBe(true)
+    expect(isHighlighted('Nodo B')).toBe(false)
+    expect(isHighlighted('Arista A-B')).toBe(false)
+  })
+
+  it('no resalta nada sin highlightPath y reacciona a cambios de la prop', () => {
+    const { rerender } = render(<GraphEditor />)
+    addNode('A', 20, 20)
+    addNode('B', 80, 20)
+    setWeight('1')
+    clickNode('A')
+    clickNode('B')
+
+    expect(isHighlighted('Nodo A')).toBe(false)
+    expect(isHighlighted('Arista A-B')).toBe(false)
+
+    rerender(<GraphEditor highlightPath={['A', 'B']} />)
+    expect(isHighlighted('Nodo A')).toBe(true)
+    expect(isHighlighted('Arista A-B')).toBe(true)
+
+    rerender(<GraphEditor highlightPath={[]} />)
+    expect(isHighlighted('Nodo A')).toBe(false)
+    expect(isHighlighted('Arista A-B')).toBe(false)
   })
 })

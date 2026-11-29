@@ -24,7 +24,7 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 - [x] **T13** Editor: crear/eliminar nodos (clic) y aristas con peso. Valida **US-1, RF-6**.
 - [x] **T14** Selección de origen/destino y llamada a la API con TanStack Query. Valida **US-2**.
 - [x] **T15** Resaltado de la ruta y panel de resultado (coste, o motivo de error). Valida **US-3, US-4, CA-8**.
-- [ ] **T16** Tests de componentes adicionales (`ResultPanel` y resaltado en aislamiento).
+- [x] **T16** Tests de componentes adicionales (`ResultPanel` y resaltado en aislamiento).
 
 ## Cierre
 - [ ] **T17** Ejecutar la verificación manual (spec §9) y anotar resultados.
