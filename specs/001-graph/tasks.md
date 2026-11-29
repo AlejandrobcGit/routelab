@@ -35,11 +35,17 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 
 | Criterio | Tareas |
 |---|---|
+| RF-1, RF-2, RF-3 | T03, T04 |
+| RF-4, RF-5 | T05, T11, T15 |
+| RF-6 | T13 |
+| RF-7 | T15, T16, T17 |
+| RF-8 | T06, T07 |
+| RNF-1 | T02 |
+| RNF-2 | T12 |
+| RNF-3 | T07, T11 |
+| RNF-4 | T08 |
 | CA-1 | T06, T07 |
 | CA-2, CA-3, CA-9 | T07 |
 | CA-4, CA-5, CA-6 | T03, T04 |
 | CA-7 | T10, T11 |
 | CA-8 | T15, T16, T17 |
-| RNF-1 | T02 |
-| RNF-2 | T12 |
-| RNF-4 | T08 |
