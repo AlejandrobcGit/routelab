@@ -9,6 +9,7 @@ import com.routelab.engine.result.ShortestPathResult;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -119,6 +120,28 @@ class DijkstraSolverEdgeCasesTest {
                     assertEquals(GraphErrorCode.UNKNOWN_NODE, error.errorCode());
                     assertEquals("Z", error.offendingElement());
                     assertTrue(error.reason().contains("destino"), error.getMessage());
+                }
+        );
+    }
+
+    @Test
+    void shortestPath_rejectsBlankOrNullEndpoint_withEmptyNodeName() {
+        // CA-7 calculado a mano: un extremo ausente o vacío no identifica un nodo. Antes del arreglo
+        // un `null` llegaba a Map.of y terminaba en 500; ahora es un rechazo de dominio con código.
+        Graph graph = ReferenceGraphs.reference();
+
+        assertAll(
+                () -> {
+                    InvalidGraphException error = assertThrows(InvalidGraphException.class,
+                            () -> solver.shortestPath(graph, null, "D"));
+                    assertEquals(GraphErrorCode.EMPTY_NODE_NAME, error.errorCode());
+                    assertEquals(Map.of("name", ""), error.details());
+                },
+                () -> {
+                    InvalidGraphException error = assertThrows(InvalidGraphException.class,
+                            () -> solver.shortestPath(graph, "A", "  "));
+                    assertEquals(GraphErrorCode.EMPTY_NODE_NAME, error.errorCode());
+                    assertEquals(Map.of("name", "  "), error.details());
                 }
         );
     }

@@ -53,6 +53,9 @@
 | `UNKNOWN_NODE` | Arista, origen o destino referencia un nodo inexistente |
 | `DUPLICATE_EDGE` | Arista repetida (PA-1: se rechaza) |
 | `SELF_LOOP` | Arista A→A (PA-2: se rechaza) |
-| `EMPTY_NODE_NAME` | Nombre vacío |
+| `EMPTY_NODE_NAME` | Nombre vacío, incluidos `origin` o `destination` ausentes |
+| `INVALID_REQUEST` | Cuerpo JSON ausente, malformado o `null` (error de forma, no de dominio) |
+
+Los errores de forma de la petición usan `INVALID_REQUEST` con `details: { "field": "body" }`. Los errores de dominio se traducen desde `InvalidGraphException` y conservan sus `details`.
 
 "Sin camino" es un **resultado válido (200)**, no un error.

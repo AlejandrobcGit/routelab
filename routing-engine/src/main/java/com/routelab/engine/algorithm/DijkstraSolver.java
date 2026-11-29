@@ -79,11 +79,12 @@ public final class DijkstraSolver {
     }
 
     private static void requireEndpoint(Graph graph, String nodeId, String role) {
-        boolean exists = graph.nodes().stream().anyMatch(node -> node.id().equals(nodeId));
+        String id = Node.requireNonBlank(nodeId);
+        boolean exists = graph.nodes().stream().anyMatch(node -> node.id().equals(id));
         if (!exists) {
             throw new InvalidGraphException(GraphErrorCode.UNKNOWN_NODE,
-                    "El nodo de " + role + " '" + nodeId + "' no existe en el grafo.", nodeId,
-                    Map.of("node", nodeId));
+                    "El nodo de " + role + " '" + id + "' no existe en el grafo.", id,
+                    Map.of("node", id));
         }
     }
 

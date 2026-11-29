@@ -15,9 +15,9 @@ public record Node(String id) {
         return new Node(name);
     }
 
-    static String requireNonBlank(String value) {
+    public static String requireNonBlank(String value) {
         if (value == null || value.isBlank()) {
-            String name = String.valueOf(value);
+            String name = value == null ? "" : value;
             throw new InvalidGraphException(GraphErrorCode.EMPTY_NODE_NAME,
                     "El nombre del nodo está vacío.", name, Map.of("name", name));
         }

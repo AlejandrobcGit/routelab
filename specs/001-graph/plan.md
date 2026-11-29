@@ -50,6 +50,7 @@ React ◄──────────── JSON ◄──── Mapper ◄─
 | Resultado como tipo sellado/enum de estado | Excepciones para "sin camino" | "Sin camino" es un resultado esperado, no un fallo; `reason` obligatorio solo en `NO_PATH` y omitido en `SOLVED` |
 | Desempate determinista por nombre de nodo | Orden de inserción | Reproducibilidad (CA-9) |
 | Spring Boot 4.1.x + Java 21, starter `spring-boot-starter-webmvc` | Spring Boot 3.5 | 3.5 ya no recibe parches gratuitos (ADR-004). Verificar nombres de starters en start.spring.io |
+| Errores de forma de petición vs. dominio | Validar todo en el controlador | `INVALID_REQUEST` se genera en la API para JSON ausente/malformado; los errores del grafo siguen siendo `InvalidGraphException` del motor y se reenvían con sus `details` |
 
 Tailwind CSS y TanStack Query **no** se incorporan en T01: se evaluarán y justificarán en esta sección cuando se ejecuten T13 y T14 (principio 6 de la constitución). Tampoco se añade `spring-boot-starter-validation`: las validaciones del dominio viven en `routing-engine` (`data-model.md`).
 
