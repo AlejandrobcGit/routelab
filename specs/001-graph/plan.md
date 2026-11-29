@@ -47,7 +47,7 @@ React ◄──────────── JSON ◄──── Mapper ◄─
 | Grafo completo enviado en cada petición | Estado en servidor / BD | API sin estado; evita persistencia prematura (P6) |
 | Arista no dirigida modelada como dos arcos | Tipo especial de arista | Reutilizable cuando se necesiten grafos dirigidos |
 | Pesos como `double` ≥ 0 validados al construir | Pesos enteros | Distancias decimales futuras |
-| Resultado como tipo sellado/enum de estado | Excepciones para "sin camino" | "Sin camino" es un resultado esperado, no un fallo |
+| Resultado como tipo sellado/enum de estado | Excepciones para "sin camino" | "Sin camino" es un resultado esperado, no un fallo; `reason` obligatorio solo en `NO_PATH` y omitido en `SOLVED` |
 | Desempate determinista por nombre de nodo | Orden de inserción | Reproducibilidad (CA-9) |
 | Spring Boot 4.1.x + Java 21, starter `spring-boot-starter-webmvc` | Spring Boot 3.5 | 3.5 ya no recibe parches gratuitos (ADR-004). Verificar nombres de starters en start.spring.io |
 

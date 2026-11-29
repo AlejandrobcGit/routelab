@@ -21,7 +21,7 @@ ShortestPathResult
 ├── status: SOLVED | NO_PATH
 ├── path: List<NodeId>    // vacío si NO_PATH
 ├── totalCost: double     // 0 si NO_PATH
-└── reason: String        // texto legible; obligatorio si NO_PATH
+└── reason: String        // texto legible; obligatorio y no vacío si NO_PATH; null/omitido si SOLVED
 ```
 
 ## Invariantes

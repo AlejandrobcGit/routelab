@@ -22,6 +22,8 @@
 { "status": "SOLVED", "path": ["A", "C", "D"], "totalCost": 5 }
 ```
 
+`reason` se omite en `SOLVED` (es `null` en el motor); en `NO_PATH` es obligatorio y no vacío.
+
 ### 200 — sin camino
 ```json
 {
