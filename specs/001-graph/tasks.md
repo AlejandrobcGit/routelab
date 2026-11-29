@@ -17,7 +17,7 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 ## API
 - [x] **T09** DTOs y `GraphMapper` según `contracts/api.md`.
 - [x] **T10** `GraphController` + `ApiExceptionHandler` (400 con códigos de error). Valida **CA-7**.
-- [ ] **T11** Tests de integración: 200 con camino, 200 `NO_PATH`, 400 por cada código.
+- [x] **T11** Tests de integración: 200 con camino, 200 `NO_PATH`, 400 por cada código.
 - [ ] **T12** Comprobar rendimiento con 1 000 nodos / 5 000 aristas. Valida **RNF-2**.
 
 ## Frontend
