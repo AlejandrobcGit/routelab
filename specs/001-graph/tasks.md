@@ -10,7 +10,7 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 - [x] **T03** Modelo `Graph`, `Node`, `Edge` con validaciones (nombre único y no vacío, peso finito ≥ 0, nodos existentes, sin duplicados ni bucles). Valida **RF-1, RF-2, RF-3, CA-4, CA-5, CA-6**.
 - [x] **T04** Tests del modelo: construcción del grafo de referencia, rechazos, casos límite.
 - [x] **T05** `ShortestPathResult` y `PathStatus` según `data-model.md`.
-- [ ] **T06** `DijkstraSolver` con `PriorityQueue`. Valida **CA-1, RF-8**.
+- [x] **T06** `DijkstraSolver` con `PriorityQueue`. Valida **CA-1, RF-8**.
 - [ ] **T07** Tests del solver: CA-2, CA-3, CA-9, empates, peso 0, grafo lineal (ver `docs/algorithms/dijkstra.md` §7).
 - [ ] **T08** Comprobar cobertura ≥ 80 % del motor. Valida **RNF-4**.
 

@@ -28,14 +28,14 @@ En el paso 3, B ofrece D por 4+7 = 11 > 5, no mejora. Predecesores: `D←C←A`.
 ## 4. Pseudocódigo
 ```
 dist[todos] = ∞; dist[origen] = 0; prev[todos] = null
-cola = PriorityQueue ordenada por distancia
+cola = PriorityQueue ordenada por (distancia, id del nodo)   # desempate determinista (CA-9)
 cola.add((origen, 0))
 mientras cola no vacía:
     (u, d) = cola.poll()
     si d > dist[u]: continuar          # entrada obsoleta
     si u == destino: terminar          # parada temprana
-    para cada (v, w) en vecinos(u):
-        si dist[u] + w < dist[v]:
+    para cada (v, w) en vecinos(u) ordenados por id:
+        si dist[u] + w < dist[v]:      # comparación estricta: un empate no reemplaza al anterior
             dist[v] = dist[u] + w
             prev[v] = u
             cola.add((v, dist[v]))
@@ -56,7 +56,9 @@ reconstruir camino siguiendo prev desde destino
 | Ejemplo base | A→D en el grafo anterior | `[A,C,D]`, 5 |
 | Origen = destino | A→A | `[A]`, 0 |
 | Sin camino | nodo E aislado, A→E | `NO_PATH` |
-| Empate de coste | dos caminos de igual coste | cualquiera de los dos, coste igual; resultado determinista |
+| Empate de coste | `A-B(2)`, `B-D(2)`, `A-C(2)`, `C-D(2)`; A→D | `[A,B,D]`, coste 4; igual en dos ejecuciones (CA-9) |
 | Peso 0 | arista con peso 0 | permitida |
 | Peso negativo | arista A-B (−3) | rechazo al construir el grafo |
 | Grafo lineal | A-B-C-D | camino único |
+
+Empate resuelto a mano: desde A se insertan B(2) y C(2); la cola ordenada por (distancia, id) extrae primero B, fija D a 2+2 = 4 con predecesor B y no acepta la vía C porque 2+2 no es menor que 4. Resultado: `A → B → D`, coste 4.
