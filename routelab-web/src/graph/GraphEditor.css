@@ -1,0 +1,68 @@
+.graph-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  text-align: left;
+}
+
+.graph-editor__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.graph-editor__hint {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.graph-editor__canvas {
+  width: 100%;
+  min-height: 320px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  touch-action: manipulation;
+}
+
+.graph-editor__edge {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.graph-editor__node {
+  fill: var(--accent-bg);
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.graph-editor__node--selected {
+  stroke-width: 4;
+}
+
+.graph-editor__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.graph-editor__list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.graph-editor__list input {
+  width: 88px;
+}
+
+.graph-editor [role='alert'] {
+  color: #b42318;
+}

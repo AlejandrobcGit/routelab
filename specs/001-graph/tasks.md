@@ -21,7 +21,7 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 - [x] **T12** Comprobar rendimiento con 1 000 nodos / 5 000 aristas. Valida **RNF-2**.
 
 ## Frontend
-- [ ] **T13** Editor: crear/eliminar nodos (clic) y aristas con peso. Valida **US-1, RF-6**.
+- [x] **T13** Editor: crear/eliminar nodos (clic) y aristas con peso. Valida **US-1, RF-6**.
 - [ ] **T14** Selección de origen/destino y llamada a la API con TanStack Query. Valida **US-2**.
 - [ ] **T15** Resaltado de la ruta y panel de resultado (coste, o motivo de error). Valida **US-3, US-4, CA-8**.
 - [ ] **T16** Tests de componentes (creación y resaltado).

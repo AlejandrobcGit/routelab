@@ -52,8 +52,11 @@ React ◄──────────── JSON ◄──── Mapper ◄─
 | Spring Boot 4.1.x + Java 21, starter `spring-boot-starter-webmvc` | Spring Boot 3.5 | 3.5 ya no recibe parches gratuitos (ADR-004). Verificar nombres de starters en start.spring.io |
 | Errores de forma de petición vs. dominio | Validar todo en el controlador | `INVALID_REQUEST` se genera en la API para JSON ausente/malformado; los errores del grafo siguen siendo `InvalidGraphException` del motor y se reenvían con sus `details` |
 | Medición de RNF-2 (T12) | Medir solo `DijkstraSolver` | Se mide la respuesta HTTP real del endpoint: incluye parseo del grafo y serialización, que son parte de «respuesta». Se usa un grafo determinista de 1 000 nodos / 5 000 aristas, 1 calentamiento + 5 mediciones y mediana < 200 ms |
+| Tests de componentes (T13) | Escribirlos sin poder ejecutarlos | `vitest`, `@testing-library/react` y `jsdom` como `devDependencies`, con script `test`, para cumplir §6 y el comando `npm test` de `AGENTS.md`. No afectan a producción |
+| Tailwind CSS en T13 | Incorporarlo desde ahora | CSS propio con estilos del proyecto: no hay necesidad funcional que lo exija (principio 6 de la constitución). Se reevaluará en una tarea futura |
+| TanStack Query en T13 | Introducirlo con el editor | T13 solo edita el grafo en memoria; la llamada HTTP a la API se introduce en T14 |
 
-Tailwind CSS y TanStack Query **no** se incorporan en T01: se evaluarán y justificarán en esta sección cuando se ejecuten T13 y T14 (principio 6 de la constitución). Tampoco se añade `spring-boot-starter-validation`: las validaciones del dominio viven en `routing-engine` (`data-model.md`).
+Tailwind CSS **no** se incorpora en T13 (decisión registrada arriba). TanStack Query se justificará y añadirá en T14. En T13 sí se añaden dependencias de **test** (`vitest`, `@testing-library/react`, `jsdom`), requeridas por §6 para poder escribir primero el test. Tampoco se añade `spring-boot-starter-validation`: las validaciones del dominio viven en `routing-engine` (`data-model.md`).
 
 ## 4. Complejidad esperada
 
