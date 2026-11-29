@@ -73,7 +73,7 @@ Opciones evaluadas:
 - Motor: tests unitarios según skill `routing-tests` (CA-1…CA-6, CA-9, casos límite).
 - **RNF-1:** regla implementada como test JUnit en `routing-engine` que escanea `src/main/java/**/*.java` y falla si aparece un import de `org.springframework.` o `jakarta.persistence.`. No añade dependencias: el motor sigue limitado a JDK + JUnit (`docs/tech.md`).
 - **RNF-4:** `jacoco-maven-plugin` 0.8.16 en `routing-engine` como plugin de build/test (sin dependencias en producción): `prepare-agent`, `report` y `check` con regla `LINE COVEREDRATIO >= 0.80` sobre el módulo. `mvn verify` falla si la cobertura de líneas baja del 80 %.
-- API: tests de integración del endpoint (200, 400, sin camino).
+- API: tests del mapper (T09) y de integración del endpoint (T11: 200, 400, sin camino). Se usa `spring-boot-starter-test` en scope `test` (versión gestionada por Spring Boot 4.1.3), ya previsto en `docs/tech.md` para Spring Boot Test; no sustituye a las validaciones del motor ni añade dependencias en producción.
 - Frontend: tests de componentes para creación de nodos/aristas y resaltado.
 - Manual: guion de la sección 9 de la spec.
 

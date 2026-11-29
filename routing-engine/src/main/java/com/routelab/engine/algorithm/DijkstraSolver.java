@@ -82,7 +82,8 @@ public final class DijkstraSolver {
         boolean exists = graph.nodes().stream().anyMatch(node -> node.id().equals(nodeId));
         if (!exists) {
             throw new InvalidGraphException(GraphErrorCode.UNKNOWN_NODE,
-                    "El nodo de " + role + " '" + nodeId + "' no existe en el grafo.", nodeId);
+                    "El nodo de " + role + " '" + nodeId + "' no existe en el grafo.", nodeId,
+                    Map.of("node", nodeId));
         }
     }
 

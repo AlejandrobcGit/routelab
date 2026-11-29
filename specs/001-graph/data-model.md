@@ -33,4 +33,13 @@ ShortestPathResult
 
 ## Validación
 
-Se valida al **construir** el grafo (fallo rápido con `InvalidGraphException` que lleva el motivo y el elemento ofensor). El solver puede asumir un grafo válido.
+Se valida al **construir** el grafo (fallo rápido con `InvalidGraphException` que lleva código estable, motivo, elemento ofensor y `details`). El solver puede asumir un grafo válido.
+
+`details` es un `Map<String, Object>` inmutable con los datos que permiten corregir la entrada; la API lo reenvía sin parsear textos (`contracts/api.md`):
+
+| Código | `details` |
+|---|---|
+| `NEGATIVE_WEIGHT`, `INVALID_WEIGHT` | `{from, to, weight}` si se construye con `Graph`; `{to, weight}` si se construye un `Edge` directamente |
+| `DUPLICATE_EDGE`, `SELF_LOOP` | `{from, to}` |
+| `DUPLICATE_NODE`, `EMPTY_NODE_NAME` | `{name}` |
+| `UNKNOWN_NODE` | `{node}` |
