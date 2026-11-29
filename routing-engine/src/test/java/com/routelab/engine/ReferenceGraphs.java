@@ -52,4 +52,42 @@ public final class ReferenceGraphs {
         graph.addEdge("A", "B", 2.5);
         return graph;
     }
+
+    /** Dos caminos de igual coste A→D (CA-9): A-B-D y A-C-D, ambos con coste 4. */
+    public static Graph tied() {
+        Graph graph = new Graph();
+        graph.addNode("A");
+        graph.addNode("B");
+        graph.addNode("C");
+        graph.addNode("D");
+        graph.addEdge("A", "B", 2);
+        graph.addEdge("B", "D", 2);
+        graph.addEdge("A", "C", 2);
+        graph.addEdge("C", "D", 2);
+        return graph;
+    }
+
+    /** Peso 0 (spec §7): A-B(0) y B-C(2). */
+    public static Graph zeroWeight() {
+        Graph graph = new Graph();
+        graph.addNode("A");
+        graph.addNode("B");
+        graph.addNode("C");
+        graph.addEdge("A", "B", 0);
+        graph.addEdge("B", "C", 2);
+        return graph;
+    }
+
+    /** Grafo lineal (doc §7): A-B(1), B-C(2), C-D(3). */
+    public static Graph linear() {
+        Graph graph = new Graph();
+        graph.addNode("A");
+        graph.addNode("B");
+        graph.addNode("C");
+        graph.addNode("D");
+        graph.addEdge("A", "B", 1);
+        graph.addEdge("B", "C", 2);
+        graph.addEdge("C", "D", 3);
+        return graph;
+    }
 }
