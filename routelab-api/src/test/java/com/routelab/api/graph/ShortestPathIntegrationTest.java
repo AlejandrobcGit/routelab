@@ -40,6 +40,23 @@ class ShortestPathIntegrationTest {
             }
             """;
 
+    private static final String COMPLEX_REQUEST = """
+            {
+              "nodes": ["A", "B", "C", "D", "E", "F", "G"],
+              "edges": [
+                { "from": "A", "to": "B", "weight": 2.5 },
+                { "from": "A", "to": "C", "weight": 2.5 },
+                { "from": "B", "to": "C", "weight": 0.5 },
+                { "from": "B", "to": "D", "weight": 1.0 },
+                { "from": "C", "to": "D", "weight": 1.0 },
+                { "from": "D", "to": "E", "weight": 0 },
+                { "from": "E", "to": "F", "weight": 3.25 }
+              ],
+              "origin": "A",
+              "destination": "F"
+            }
+            """;
+
     @LocalServerPort
     private int port;
 
@@ -75,6 +92,38 @@ class ShortestPathIntegrationTest {
                 () -> assertEquals(List.of(), body.get("path")),
                 () -> assertEquals(0.0, ((Number) body.get("totalCost")).doubleValue()),
                 () -> assertTrue(((String) body.get("reason")).contains("E"), body.toString())
+        );
+    }
+
+    @Test
+    void shortestPath_returnsDeterministicRoute_whenTwoPathsTie_withDecimalAndZeroWeights() throws Exception {
+        // Empate a 6.75 entre A-B-D-E-F y A-C-D-E-F. La cola ordenada por (distancia, id) extrae
+        // B antes que C; desde C, D ya tiene 3.5 vía B y la relajación estricta (<) no cambia el
+        // predecesor. D-E pesa 0 y E-F suma 3.25: coste 6.75, igual en cada ejecución (CA-9).
+        Response response = post(COMPLEX_REQUEST);
+        Map<?, ?> body = body(response);
+
+        assertAll(
+                () -> assertEquals(200, response.status()),
+                () -> assertEquals("SOLVED", body.get("status")),
+                () -> assertEquals(List.of("A", "B", "D", "E", "F"), body.get("path")),
+                () -> assertEquals(6.75, ((Number) body.get("totalCost")).doubleValue()),
+                () -> assertFalse(body.containsKey("reason"), body.toString())
+        );
+    }
+
+    @Test
+    void shortestPath_returnsNoPath_whenDestinationIsIsolated_inComplexGraph() throws Exception {
+        // CA-3: G está aislado en el mismo grafo complejo; 200 con motivo, sin error 500.
+        Response response = post(COMPLEX_REQUEST.replace("\"destination\": \"F\"", "\"destination\": \"G\""));
+        Map<?, ?> body = body(response);
+
+        assertAll(
+                () -> assertEquals(200, response.status()),
+                () -> assertEquals("NO_PATH", body.get("status")),
+                () -> assertEquals(List.of(), body.get("path")),
+                () -> assertEquals(0.0, ((Number) body.get("totalCost")).doubleValue()),
+                () -> assertTrue(((String) body.get("reason")).contains("G"), body.toString())
         );
     }
 
