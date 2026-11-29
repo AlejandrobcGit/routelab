@@ -4,7 +4,7 @@ Principio: las tecnologías se añaden cuando exista una necesidad funcional rea
 
 ## Frontend
 - React + TypeScript (estricto)
-- Tailwind CSS
+- Tailwind CSS (previsto; no usado en Fase 1, ver plan 001 §3)
 - TanStack Query
 - Leaflet (desde Fase 3)
 
