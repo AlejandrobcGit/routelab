@@ -1,0 +1,14 @@
+.path-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.path-selection h2 {
+  flex-basis: 100%;
+  font-size: 20px;
+  margin: 0;
+}
