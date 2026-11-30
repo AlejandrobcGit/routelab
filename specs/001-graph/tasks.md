@@ -27,7 +27,7 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 - [x] **T16** Tests de componentes adicionales (`ResultPanel` y resaltado en aislamiento).
 
 ## Cierre
-- [ ] **T17** Ejecutar la verificación manual (spec §9) y anotar resultados.
+- [x] **T17** Ejecutar la verificación manual (spec §9) y anotar resultados.
 - [ ] **T18** `/analyze 1` sin hallazgos graves.
 - [ ] **T19** `/close-phase 1` → actualizar `docs/roadmap.md` y "Fase activa" en `AGENTS.md`.
 
