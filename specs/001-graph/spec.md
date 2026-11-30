@@ -1,6 +1,6 @@
 # Spec 001 — RouteLab Graph
 
-**Estado:** Borrador para revisión · **Fase:** 1 · **Depende de:** nada
+**Estado:** Completada · **Fase:** 1 · **Depende de:** nada
 
 ## 1. Problema
 

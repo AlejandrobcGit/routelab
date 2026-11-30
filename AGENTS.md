@@ -6,7 +6,7 @@
 3. Si vas a añadir un algoritmo, aplica la skill `algorithm-doc` ANTES de codificar.
 
 ## Fase activa
-`specs/001-graph/`
+`specs/002-tour/`
 
 ## Estructura del repositorio
 ```

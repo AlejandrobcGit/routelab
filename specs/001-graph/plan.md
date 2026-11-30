@@ -1,6 +1,6 @@
 # Plan 001 — RouteLab Graph
 
-**Spec:** `spec.md` · **Estado:** Borrador
+**Spec:** `spec.md` · **Estado:** Completada
 
 ## 1. Verificación contra la constitución
 

@@ -29,7 +29,7 @@ Convención: una tarea por commit. Marcar solo si sus tests pasan.
 ## Cierre
 - [x] **T17** Ejecutar la verificación manual (spec §9) y anotar resultados.
 - [x] **T18** `/analyze 1` sin hallazgos graves.
-- [ ] **T19** `/close-phase 1` → actualizar `docs/roadmap.md` y "Fase activa" en `AGENTS.md`.
+- [x] **T19** `/close-phase 1` → actualizar `docs/roadmap.md` y "Fase activa" en `AGENTS.md`.
 
 ## Trazabilidad
 
