@@ -46,6 +46,6 @@ Flujo por fase (comandos de OpenCode en `.opencode/commands/`):
 
 ## Estado
 
-Fase activa: **002 — Tour** (spec en borrador; siguiente paso `/specify 2`). Ver `docs/roadmap.md`.
+Fase activa: **002 — Tour** (spec aprobada; siguiente paso `/plan 2`). Ver `docs/roadmap.md`.
 
 **Fase 1 — Graph completada:** Dijkstra propio sobre un grafo no dirigido, expuesto por API REST y editable en una interfaz SVG con resultados explicables. Aprendizajes: validar el grafo al construirlo evita estados inválidos; `PriorityQueue` con reinserción y desempate por nombre da un Dijkstra determinista sin `decrease-key`; separar motor y API permitió probar el algoritmo solo con JUnit; la verificación manual cerró el circuito UI → API.
