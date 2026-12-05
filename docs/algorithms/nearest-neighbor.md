@@ -33,17 +33,20 @@ La distancia óptima de esta misma instancia es **19** (ver `two-opt.md`), así 
 
 ```
 función nearestNeighbor(instancia):
-    depot      = instancia.depot
-    sinVisitar = conjunto de destinos
+    depot = instancia.depot
+    si instancia.destinos está vacía:
+        devolver SOLVED([depot], 0)          # sin destinos: [Depot], legs vacíos (CA-10)
+
+    sinVisitar = lista de destinos ordenada con String.compareTo   # orden fijo
     actual     = depot
     ruta       = [depot]
     coste      = 0
 
-    mientras sinVisitar no esté vacío:
+    mientras sinVisitar no esté vacía:
         candidato = null
         mejorDist = ∞
-        para cada d en sinVisitar ordenados por nombre:     # orden fijo
-            si d(actual, d) < mejorDist:                    # estricto: gana el primero = menor nombre
+        para cada d en sinVisitar (ya ordenada por nombre):  # orden fijo
+            si d(actual, d) < mejorDist:                     # estricto: gana el primero = menor nombre
                 mejorDist = d(actual, d)
                 candidato = d
         ruta.agregar(candidato)
@@ -55,6 +58,8 @@ función nearestNeighbor(instancia):
     ruta.agregar(depot)
     devolver SOLVED(ruta, coste)
 ```
+
+La lista de pendientes se ordena una sola vez con `String.compareTo` (orden natural, sensible a mayúsculas), igual que el modelo. Recorrer una lista ordenada con `<` estricto hace que, en un empate, gane el nombre lexicográficamente menor (`PA-5`). Con cero destinos se devuelve `[depot]` antes del bucle, sin añadir el depósito dos veces.
 
 ## 5. Complejidad
 
@@ -84,6 +89,7 @@ Elegir `B` primero (1, el más cercano) obliga a un salto de 100; nada en el alg
 |---|---|---|
 | Ejemplo base | Matriz de comparación, depósito `A` | `A→D→C→B→A`, **21** (`CA-3`) |
 | Coincide con el óptimo | Matriz de referencia, depósito `A` | `A→B→D→C→A`, **80** (`CA-2`) |
+| Distancias decimales | Matriz `1.5/2.25/3.75/0.5/1.25/2.5` | `A→B→C→D→A`, **8.25** (`RNF-4`) |
 | Sin destinos | Solo `A` | `[A]`, **0** (`CA-10`) |
 | Un destino | `A-B 10` | `A→B→A`, **20** (`CA-10`) |
 | Empate de vecinos | `A-B 1`, `A-C 1`, `B-C 5` | Elige `B`; mismo resultado en dos ejecuciones (`PA-5`, `CA-7`) |

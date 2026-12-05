@@ -96,14 +96,14 @@ Puntos clave del flujo:
 | `destinations: null` y `distances: null` → `INVALID_REQUEST`; `destinations: []` es válido | Tratar `null` como lista vacía | Un array vacío expresa «sin destinos»; un `null` es un campo obligatorio ausente y se detecta en la frontera |
 | Precedencia única: forma antes que celda, nombres antes que matriz, valor antes que simetría | Dejar que cada capa decida el orden | El contrato devuelve un código estable y los tests no dependen de la implementación |
 | Nombres con `strip()` en el motor; comparación exacta y sensible a mayúsculas | Normalizar en el mapper o comparar sin recortar | `"A"` y `" A "` deben colisionar; el motor es la fuente de verdad (P2) |
-| Fuerza bruta: `next_permutation` lexicográfico sobre los destinos ordenados, mejora **estricta** | Enumeración con Heap y desempate posterior | `next_permutation` recorre las permutaciones en orden lexicográfico, así el primer óptimo es el lexicográficamente menor (`PA-5`) sin código de desempate ni memoria extra |
+| Fuerza bruta: `next_permutation` lexicográfico sobre los destinos ordenados, mejora **estricta con `EPS = 1e-9`** al comparar totales | Enumeración con Heap y desempate posterior | `next_permutation` recorre las permutaciones en orden lexicográfico, así el primer óptimo es el lexicográficamente menor (`PA-5`) sin código de desempate ni memoria extra; `EPS` evita que el inverso gane por redondeo con decimales |
 | `TourRequest.distances` como `List<List<Double>>` (anulable); el mapper solo rechaza nulos de forma y `TourInstance.fromRows(...)` valida y convierte a `double[][]` | `double[][]` directo en el DTO o conversión en el mapper | `double` primitivo no puede ser `null`: una celda ausente se perdería como `0.0`. El DTO representa el JSON; el motor concentra la validación (forma → celda → valor) y recibe una matriz ya validada |
 | `TourResultResponse` con `@JsonInclude`: `reason` `NON_NULL` y `details` `NON_EMPTY` | Serializar `null`/`{}` en `SOLVED` | Los ejemplos del contrato omiten ambos en `SOLVED`; así el JSON es estable y no aparecen campos vacíos |
 | El editor permite añadir el 11.º destino con un aviso no bloqueante; solo la fila de fuerza bruta se rechaza | Bloquear el 11.º destino en la UI | `CA-5` y el paso 4 de la verificación manual exigen comprobar el rechazo desde la interfaz y que las heurísticas sigan respondiendo |
 | `ApiExceptionHandler` añade `@ExceptionHandler(InvalidTourException.class)` → 400 `{error, message, details}` | Capturar la excepción en `TourController` | Mismo patrón que la Fase 1: los errores de dominio del motor llegan al 400 del contrato sin que el controlador conozca los códigos |
 | El editor valida lo básico (no vacío, sin duplicados, `≥ 0`); `TourErrorPanel` es defensa para clientes de la API | Permitir entradas inválidas para demostrar el 400 desde la UI | `CA-9` se verifica en los tests de la API y el panel con un `ApiRequestError` mockeado; la UI no debe facilitar instancias inválidas |
 | Nearest Neighbor: se recorre la lista de pendientes ordenada por nombre y se usa `<` estricto | Recorrer en el orden de inserción | `PA-5` y `CA-7`: el empate no depende de cómo se escribió la instancia |
-| 2-opt: **mejor mejora** por pasada, `δ` en O(1), tolerancia `1e-9`, desempate lexicográfico, parada con `δ < −EPS` | *First-improvement* | Es lo que describe `PA-5` y lo que produce `A→D→B→C→A` en `CA-3`; con tolerancia se evitan ciclos de coste cero y falsas mejoras por redondeo |
+| 2-opt: **mejor mejora** por pasada, `δ` en O(1), tolerancia `1e-9`, desempate lexicográfico sin copiar la ruta, parada con `δ < −EPS` | *First-improvement* | Es lo que describe `PA-5` y lo que produce `A→D→B→C→A` en `CA-3`; con tolerancia se evitan ciclos de coste cero y falsas mejoras por redondeo; el desempate compara rutas en O(N) con O(1) de espacio extra |
 | 2-opt solo sobre matrices simétricas | Adaptar la fórmula a matrices dirigidas | La ganancia de invertir un tramo cambia de sentido en cada arco interior; la fase rechaza asimétricas (`PA-2`) |
 | Endpoint síncrono | Job asíncrono con cola y sondeo | 10 destinos caben de sobra en el presupuesto de `RNF-2`; una cola sería infraestructura sin necesidad (P6) |
 | Sin `spring-boot-starter-validation` | Añadir el starter y anotar los DTO | Las reglas son de dominio y viven en el motor, igual que en la Fase 1 |
@@ -117,7 +117,7 @@ Puntos clave del flujo:
 |---|---|---|---|
 | Fuerza bruta | O(N! · N) | O(N) | `N` = destinos. Con N = 10: 3 628 800 recorridos × 11 tramos ≈ 40 M sumas |
 | Nearest Neighbor | O(N²) | O(N) | `N` pasos, cada uno recorre los pendientes |
-| NN + 2-opt | O(N² · P) | O(N) | O(N²) por pasada por el par de índices; `P` pasadas hasta el óptimo local |
+| NN + 2-opt | O(N² · P) típico; O(N³ · P) peor caso | O(N) | O(N²) para `δ`; el desempate lexicográfico compara rutas en O(N) con O(1) extra y puede añadir un factor `N`; `P` pasadas hasta el óptimo local |
 
 La complejidad de la fuerza bruta es la que justifica el límite de 10 destinos y el mensaje explicativo de `CA-5`. Detalle y ejemplos en `docs/algorithms/`.
 
@@ -129,7 +129,7 @@ La complejidad de la fuerza bruta es la que justifica el límite de 10 destinos 
   - `CA-1` fuerza bruta en la matriz de referencia → `A→B→D→C→A`, 80.
   - `CA-2` NN en la matriz de referencia → 80, nunca mejor que el óptimo.
   - `CA-3` en la matriz de comparación: NN 21 (`A→D→C→B→A`), NN + 2-opt 19 (`A→D→B→C→A`) y fuerza bruta 19 (`A→C→B→D→A`, la ruta óptima lexicográficamente menor).
-  - `RNF-4` distancias decimales: matriz `A-B 1.5`, `A-C 2.25`, `A-D 3.75`, `B-C 0.5`, `B-D 1.25`, `C-D 2.5` → fuerza bruta 7.5 (`A→B→D→C→A`), NN 8.25 (`A→B→C→D→A`), 2-opt 7.5 (`A→B→D→C→A`); suma de tramos igual a `totalDistance` con tolerancia `1e-9`.
+  - `RNF-4` distancias decimales: matriz `A-B 1.5`, `A-C 2.25`, `A-D 3.75`, `B-C 0.5`, `B-D 1.25`, `C-D 2.5` → fuerza bruta 7.5 (`A→B→D→C→A`, conservando el orden lexicográfico con `EPS`), NN 8.25 (`A→B→C→D→A`), 2-opt 7.5 (`A→B→D→C→A`); suma de tramos igual a `totalDistance` con tolerancia `1e-9`.
   - `CA-4` estructura de toda ruta: empieza y acaba en el depósito, cada destino una vez.
   - `CA-5` 11 destinos → `REJECTED` con `details {destinations: 11, limit: 10}`; 10 destinos → `SOLVED`.
   - `CA-7` dos ejecuciones devuelven la misma ruta y distancia.
@@ -179,7 +179,7 @@ Guion de la §9 de la spec: instancia vacía → matriz de referencia (80/80/80)
 | El error de la Fase 1 se repite: heurística y óptimo en sentido inverso parecen un fallo | Documentado en `CA-3` y en `two-opt.md`: mismo ciclo, mismo coste, sentido distinto por el desempate |
 | Matriz asimétrica que se cuela en 2-opt | Rechazo al construir la instancia (`ASYMMETRIC_DISTANCE`), antes de llegar al optimizador |
 | Payload de `(N+1)²` números | La fase limita la fuerza bruta a 10 destinos; el editor permite el 11.º con un aviso y solo esa fila se rechaza, mientras las heurísticas siguen disponibles |
-| Redondeo con distancias decimales | Tolerancia `1e-9` en 2-opt y `totalDistance` derivado de `legs` |
+| Redondeo con distancias decimales | Tolerancia `1e-9` en 2-opt y en la comparación de totales de fuerza bruta; `totalDistance` derivado de `legs` |
 | Editor de matrices incómodo de usar | Rejilla triangular editable con el depósito fijado como primera fila y columna |
 
 ## 7. Trazabilidad spec → implementación
@@ -191,7 +191,7 @@ Guion de la §9 de la spec: instancia vacía → matriz de referencia (80/80/80)
 | `RF-3` límite de 10 destinos | `BruteForceOptimizer` devuelve `REJECTED` |
 | `RF-4` comparador con ruta, distancia y tiempo | `TourComparisonService` + `ComparisonTable` |
 | `RF-5` explicabilidad | `TourLeg` y `Tour.totalDistance()` |
-| `RNF-4` decimales, ms y suma | `double` en el motor, `TourComparisonService` (ms) y tests de `RNF-4` del §5 |
+| `RNF-4` decimales, ms y suma | `double` en el motor, `EPS` en fuerza bruta y 2-opt, `TourComparisonService` (ms) y tests de `RNF-4` del §5 |
 | `RF-6` crear, editar y comparar desde la interfaz | `TourEditor` + `useCompareTour` |
 | `RNF-1` determinismo | Desempate lexicográfico en los tres algoritmos |
 | `RNF-2` 10 destinos < 2 s | Test de rendimiento del endpoint |

@@ -8,7 +8,7 @@ Mejorar una ruta ya construida invirtiendo el orden de un tramo interior: si el 
 
 ## 2. Qué resuelve y qué no
 
-- **Resuelve:** mejorar localmente cualquier recorrido cerrado válido. En matrices **simétricas**, invertir un tramo solo cambia dos aristas, así que cada movimiento se evalúa en **O(1)** y una pasada completa cuesta **O(N²)**.
+- **Resuelve:** mejorar localmente cualquier recorrido cerrado válido. En matrices **simétricas**, invertir un tramo solo cambia dos aristas, así que cada movimiento se evalúa en **O(1)** para calcular `δ`; una pasada cuesta **O(N²)** para `δ` y puede llegar a **O(N³)** si el desempate lexicográfico compara muchas rutas candidatas (ver §5).
 - **No resuelve:** no garantiza el óptimo global. Se detiene en el primer **óptimo local**, que puede estar por encima del óptimo real (§6).
 - **No es válido con matrices asimétricas:** al invertir un tramo cambian de sentido todos los arcos interiores, y la fórmula de la ganancia deja de ser correcta. RouteLab las rechaza al construir la instancia (`CA-9`, `PA-2`).
 - En esta fase se aplica **sobre la ruta de Nearest Neighbor** (estrategia «NN + 2-opt»), nunca como algoritmo independiente.
@@ -55,7 +55,7 @@ constante EPS = 1e-9        # las distancias son double
 función twoOpt(instancia, rutaInicial):
     t   = nodos de rutaInicial sin el depósito final    # t[0] = depósito
     m   = |t|
-    si m <= 3: devolver rutaInicial                     # no hay tramo interior que invertir
+    si m <= 3: devolver rutaInicial                     # sin destinos o sin tramo interior que invertir
 
     repetir:
         mejorDelta = 0
@@ -66,13 +66,13 @@ función twoOpt(instancia, rutaInicial):
                 delta = d(t[i-1], t[k]) + d(t[i], t[j])
                       - d(t[i-1], t[i]) - d(t[k], t[j])
 
-                si delta > -EPS: continuar               # no mejora (o empata con la actual)
+                si delta >= -EPS: continuar              # no mejora de forma significativa
 
-                candidata = invertir(t, i, k)
                 si delta < mejorDelta - EPS:
                     mejorDelta = delta
                     mejorPar   = (i, k)
-                si no si |delta - mejorDelta| <= EPS y candidata < mejorPar.candidata:
+                si no si |delta - mejorDelta| <= EPS
+                         y esMenor(t, i, k, mejorPar.i, mejorPar.k):
                     mejorPar   = (i, k)                  # desempate lexicográfico (PA-5)
 
         si mejorPar == null: terminar                    # óptimo local
@@ -81,16 +81,20 @@ función twoOpt(instancia, rutaInicial):
     devolver SOLVED(t + [depot], coste(t))
 ```
 
-Dos detalles que fijan el comportamiento y no son opcionales:
+Tres detalles que fijan el comportamiento y no son opcionales:
 
 1. **Mejor mejora por pasada**, no *first-improvement*: se evalúan todos los pares `(i, k)` y se aplica el de mayor ganancia. Es lo que describe `PA-5` y lo que produce el resultado del §3.
-2. **Comparación con `EPS`** y desempate lexicográfico entre movimientos empatados. Sin ellos, el resultado dependería del orden de recorrido de los bucles y `CA-7` fallaría.
+2. **Comparación con `EPS`**: un movimiento solo se aplica si `delta < -EPS`; un `delta` igual a `-EPS` no cuenta como mejora. El filtro `delta >= -EPS: continuar` es deliberado: evita el caso límite en el que `mejorPar` aún es `null` y un movimiento de `-EPS` podría colarse en el desempate.
+3. **Desempate lexicográfico sin copiar la ruta**: `esMenor(...)` compara las dos rutas candidatas sobre la marcha (con un mapeo de índices de la inversión) en `O(N)` y `O(1)` de espacio adicional. Así no se materializa una lista por movimiento. El coste temporal del desempate se contabiliza en §5.
+
+Con cero destinos, `t = [depot]`, `m = 1`, y el early return devuelve `[depot]` sin movimientos (`CA-10`).
 
 ## 5. Complejidad
 
-- **Por pasada: O(N²)**. Hay `(m−1)(m−2)/2` pares `(i, k)`, es decir `O(N²)`, y cada uno se evalúa en tiempo constante porque la ganancia solo mira cuatro aristas.
-- **Total: O(N² · P)**, con `P` = número de pasadas hasta el óptimo local. Cada pasada reduce estrictamente la distancia, pero no existe cota polinómica conocida para `P` en el peor caso; en la práctica es pequeño (habitualmente `P < N`).
-- **Espacio: O(1)** adicional sobre la ruta (que ocupa `O(N)`); la matriz de distancias ya está en la instancia. No se crea ninguna estructura auxiliar por movimiento.
+- **Por pasada: O(N²)** para calcular `δ`. Hay `(m−1)(m−2)/2` pares `(i, k)`, es decir `O(N²)`, y cada uno se evalúa en tiempo constante porque la ganancia solo mira cuatro aristas.
+- **Desempate: O(N) por comparación**. Cuando dos movimientos empatan dentro de `EPS`, `esMenor(...)` recorre las rutas candidatas hasta el primer nombre distinto. Si hay muchos empates, una pasada puede llegar a `O(N³)`; en el caso habitual, con pocos empates, domina el `O(N²)` de `δ`.
+- **Total: O(N² · P) típico y O(N³ · P) en el peor caso**, con `P` = número de pasadas hasta el óptimo local. Cada pasada reduce la distancia más de `EPS`. No se fija una cota teórica para `P`; en la práctica es pequeño (habitualmente `P < N`).
+- **Espacio: O(1)** adicional sobre la ruta (que ocupa `O(N)`); la matriz de distancias ya está en la instancia. `esMenor(...)` compara sin materializar la candidata, así que no se crea una lista auxiliar por movimiento.
 
 ## 6. Cuándo falla o da malas soluciones
 
@@ -117,7 +121,7 @@ Conclusión: **2-opt nunca empeora la ruta de partida, pero puede quedarse un 11
 
 Otras limitaciones:
 - **Matrices asimétricas:** la fórmula de `δ` no es válida. La fase las rechaza (`CA-9`).
-- **Empates tratados como mejora:** si se usase `delta <= 0` en lugar de `delta < -EPS`, el algoritmo podría entrar en un ciclo de inversiones de coste cero y no terminar.
+- **Empates tratados como mejora:** si se usase `delta <= 0` en lugar de `delta < -EPS`, el algoritmo podría entrar en un ciclo de inversiones de coste cero y no terminar. El caso límite `delta == -EPS` tampoco cuenta como mejora.
 - **Distancias decimales:** comparar con `==` sin tolerancia haría que el resultado dependiera de errores de redondeo; por eso `EPS`.
 
 ## 7. Tests que lo validan
@@ -128,6 +132,7 @@ Otras limitaciones:
 | Nunca empeora | Cualquier instancia de ≤ 8 nodos | `coste(final) ≤ coste(inicial)` siempre |
 | Óptimo local | Instancia de §6 | Se queda en **10**; el óptimo es **9** |
 | Coincide con el óptimo | Matriz de referencia | NN ya da 80; 2-opt no lo cambia |
+| Distancias decimales | NN sobre la matriz `1.5/2.25/3.75/0.5/1.25/2.5` (8.25) | `A→B→D→C→A`, **7.5** (`RNF-4`) |
 | Sin destinos | Solo `A` | `[A]`, **0**, sin movimientos |
 | Un destino | `A-B 10` | `A→B→A`, **20**, sin movimientos |
 | Empate entre movimientos | Movimientos con el mismo δ | Se elige el que produce la ruta lexicográficamente menor (`PA-5`) |

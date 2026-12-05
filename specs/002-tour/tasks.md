@@ -14,9 +14,9 @@ Documentación previa (ya revisada y commiteada): `docs/algorithms/brute-force-t
 
 - [ ] **T02** Implementar `TourInstance` y `TourInstance.fromRows(...)`: `strip()` de nombres, unicidad, forma `(N+1)×(N+1)`, celdas `null`, `NaN`/infinito, negativas, diagonal, simetría y precedencia del orden de validación de `data-model.md`. Valida **RF-1, CA-9, CA-10**.
 - [ ] **T03** Implementar `Tour`, `TourLeg` y `TourResult`: `Tour` guarda `stops` + `legs` y deriva `totalDistance()`; `TourResult` delega en `tour`, valida `SOLVED`/`REJECTED` y hace inmutable `details`. Valida **RF-5, CA-4, CA-8**.
-- [ ] **T04** Implementar `RouteOptimizer` y `BruteForceOptimizer` con `next_permutation` lexicográfico sobre destinos ordenados, mejora estricta, límite de 10 destinos, rechazo explicativo y cero/un destino. Doc: `docs/algorithms/brute-force-tsp.md`. Valida **RF-2, RF-3, CA-1, CA-3, CA-5, CA-10**.
+- [ ] **T04** Implementar `RouteOptimizer` y `BruteForceOptimizer` con `next_permutation` lexicográfico sobre destinos ordenados, mejora estricta con `EPS = 1e-9` al comparar totales, límite de 10 destinos, rechazo explicativo y cero/un destino. Doc: `docs/algorithms/brute-force-tsp.md`. Valida **RF-2, RF-3, CA-1, CA-3, CA-5, CA-10**.
 - [ ] **T05** Implementar `NearestNeighborOptimizer`: pendientes ordenados por nombre, comparación `<` estricta, cero/un destino. Doc: `docs/algorithms/nearest-neighbor.md`. Valida **RF-2, CA-2, CA-3, CA-10**.
-- [ ] **T06** Implementar `NearestNeighborTwoOptOptimizer`: mejor mejora por pasada, `δ` en O(1), `EPS = 1e-9`, desempate lexicográfico y parada con `δ < −EPS`. Doc: `docs/algorithms/two-opt.md`. Valida **RF-2, CA-3, RNF-1, RNF-4**.
+- [ ] **T06** Implementar `NearestNeighborTwoOptOptimizer`: mejor mejora por pasada, `δ` en O(1), `EPS = 1e-9`, desempate lexicográfico sin copiar la ruta y parada con `δ < −EPS`. Doc: `docs/algorithms/two-opt.md`. Valida **RF-2, CA-3, RNF-1, RNF-4**.
 
 ## Tests del motor
 
