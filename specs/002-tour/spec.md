@@ -47,7 +47,7 @@ Matriz de referencia (depósito = A): `A-B 10`, `A-C 15`, `A-D 20`, `B-C 35`, `B
 - **CA-6** El comparador muestra una fila por cada una de las tres estrategias, con ruta, distancia y tiempo, o el motivo del rechazo si la estrategia no produce resultado. (RF-4; US-3)
 - **CA-7** Dos ejecuciones sucesivas de la misma estrategia sobre la misma instancia devuelven la misma ruta y la misma distancia. (RNF-1; US-3)
 - **CA-8** El detalle de una ruta muestra la distancia de cada tramo y su suma es igual a la distancia total. (RF-5; US-2)
-- **CA-9** Una distancia negativa, ausente o una matriz asimétrica se rechaza con un mensaje que identifica el par ofensor. (RF-1)
+- **CA-9** Una distancia negativa, una celda de distancia ausente (`null` en una matriz bien formada) o una matriz asimétrica se rechaza con un mensaje que identifica el par ofensor; una fila corta o nula se rechaza como error de forma (`DISTANCE_MATRIX_SHAPE`) identificando la fila. (RF-1)
 - **CA-10** Sin destinos se devuelve `[Depot]` con distancia 0; con un destino, la ruta es `Depot→X→Depot` con distancia `2 × d(Depot,X)`. (RF-1; US-2)
 
 ## 7. Casos límite
