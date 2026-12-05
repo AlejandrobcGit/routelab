@@ -8,7 +8,7 @@ Documentación previa (ya revisada y commiteada): `docs/algorithms/brute-force-t
 
 ## Preparación
 
-- [ ] **T01** Crear el paquete `com.routelab.engine.tour` y los tipos base: `TourStatus`, `TourStrategy`, `TourErrorCode` e `InvalidTourException` (código estable, mensaje, elemento ofensor y `details` inmutables). Verifica que los enums contienen exactamente los valores del contrato y que la excepción conserva sus datos. Valida **RF-1, RF-2**.
+- [x] **T01** Crear el paquete `com.routelab.engine.tour` y los tipos base: `TourStatus`, `TourStrategy`, `TourErrorCode` e `InvalidTourException` (código estable, mensaje, elemento ofensor y `details` inmutables). Verifica que los enums contienen exactamente los valores del contrato y que la excepción conserva sus datos. Valida **RF-1, RF-2**.
 
 ## Motor
 
