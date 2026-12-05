@@ -41,7 +41,7 @@ Matriz de referencia (depósito = A): `A-B 10`, `A-C 15`, `A-D 20`, `B-C 35`, `B
 
 - **CA-1** Fuerza bruta devuelve distancia **80** en `A→B→D→C→A` (10+25+30+15); el desempate lexicográfico descarta el inverso `A→C→D→B→A`. (RF-1, RF-2; US-2)
 - **CA-2** Nearest Neighbor devuelve una ruta válida en la matriz de referencia; su valor es **80** (`A→B→D→C→A`) y nunca es menor que el óptimo. (RF-2; US-2)
-- **CA-3** Con la matriz de comparación `A-B 6`, `A-C 2`, `A-D 1`, `B-C 9`, `B-D 7`, `C-D 5`: NN devuelve **21** (`A→D→C→B→A`, 1+5+9+6); NN + 2-opt baja a **19** (`A→C→B→D→A`, 2+9+7+1), igual al óptimo y nunca por debajo. (RF-2; US-3)
+- **CA-3** Con la matriz de comparación `A-B 6`, `A-C 2`, `A-D 1`, `B-C 9`, `B-D 7`, `C-D 5`: NN devuelve **21** (`A→D→C→B→A`, 1+5+9+6); NN + 2-opt baja a **19** (`A→D→B→C→A`, 1+7+9+2), igual al óptimo y nunca por debajo. La fuerza bruta devuelve también **19**, en `A→C→B→D→A` (2+9+7+1), que es la ruta óptima lexicográficamente menor; la heurística llega al mismo coste recorriendo el ciclo en sentido inverso. (RF-1, RF-2; US-3)
 - **CA-4** Toda ruta devuelta empieza y termina en el depósito y visita cada destino exactamente una vez. (RF-1; US-2)
 - **CA-5** Con 11 destinos, la fuerza bruta se rechaza con un mensaje que indica el límite y no bloquea la aplicación; las heurísticas siguen disponibles. (RF-3; US-4)
 - **CA-6** El comparador muestra una fila por cada una de las tres estrategias, con ruta, distancia y tiempo, o el motivo del rechazo si la estrategia no produce resultado. (RF-4; US-3)
@@ -62,7 +62,7 @@ Mapas, varios vehículos, capacidades, ventanas horarias, matrices asimétricas,
 
 1. Con la instancia vacía, comprobar que la comparación está deshabilitada y que se indica qué falta.
 2. Introducir la matriz de referencia y ejecutar las tres estrategias: comprobar 80/80/80 y tres filas en el comparador.
-3. Introducir la matriz de comparación: comprobar NN 21 y NN + 2-opt 19.
+3. Introducir la matriz de comparación: comprobar NN **21** (`A→D→C→B→A`) y NN + 2-opt **19** (`A→D→B→C→A`).
 4. Introducir una instancia con 11 destinos: la fuerza bruta se rechaza con mensaje en su fila y las heurísticas responden.
 5. Dejar solo el depósito: comprobar `[Depot]` con distancia 0 y el mensaje «sin destinos».
 6. Editar una distancia y comprobar que los resultados y el detalle de tramos cambian de forma coherente.
