@@ -20,7 +20,7 @@ TSP, complejidad factorial, heurísticas constructivas (Nearest Neighbor), mejor
 ## 4. Requisitos funcionales
 
 - **RF-1** La instancia tiene un depósito y N destinos con nombre único. La distancia entre cada par es conocida, finita y ≥ 0.
-- **RF-2** Se ofrecen tres estrategias —fuerza bruta (óptima), Nearest Neighbor y Nearest Neighbor + 2-opt— que implementan el contrato común `RouteOptimizer` descrito en `docs/product.md` §4, para que el comparador las trate de forma uniforme.
+- **RF-2** Se ofrecen tres estrategias —fuerza bruta (óptima), Nearest Neighbor y Nearest Neighbor + 2-opt— que implementan el contrato común `RouteOptimizer` definido en `data-model.md` §Interfaces, para que el comparador las trate de forma uniforme.
 - **RF-3** La fuerza bruta se limita a 10 destinos; con más, se rechaza con un mensaje que explica el límite.
 - **RF-4** El comparador muestra, por estrategia: ruta, distancia total y tiempo de ejecución.
 - **RF-5** Cada resultado es explicable: tramos en orden con su distancia, y la suma coincide con la distancia total.
