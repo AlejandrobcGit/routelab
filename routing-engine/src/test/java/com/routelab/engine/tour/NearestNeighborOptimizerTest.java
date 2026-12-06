@@ -94,6 +94,30 @@ class NearestNeighborOptimizerTest {
                 () -> assertEquals(8.25, result.totalDistance()));
     }
 
+    /** Contraejemplo de dos-opt §6: NN se queda en 10 y el óptimo es 9. */
+    private static TourInstance localOptimumInstance() {
+        return TourInstance.fromRows("A", List.of("B", "C", "D", "E"), List.of(
+                List.of(0.0, 3.0, 1.0, 3.0, 3.0),
+                List.of(3.0, 0.0, 1.0, 2.0, 2.0),
+                List.of(1.0, 1.0, 0.0, 3.0, 1.0),
+                List.of(3.0, 2.0, 3.0, 0.0, 3.0),
+                List.of(3.0, 2.0, 1.0, 3.0, 0.0)));
+    }
+
+    @Test
+    void neverBeatsTheOptimumOnSmallInstances() {
+        // routing-tests: en instancias de <= 8 nodos, coste(NN) >= coste(óptimo).
+        BruteForceOptimizer bruteForce = new BruteForceOptimizer();
+
+        for (TourInstance instance : List.of(referenceInstance(), comparisonInstance(),
+                localOptimumInstance())) {
+            TourResult heuristic = optimizer.optimize(instance);
+            TourResult optimal = bruteForce.optimize(instance);
+
+            assertTrue(heuristic.totalDistance() >= optimal.totalDistance() - 1e-9);
+        }
+    }
+
     @Test
     void withoutDestinations_returnsOnlyTheDepot() {
         // CA-10: [A], sin tramos y distancia 0.
