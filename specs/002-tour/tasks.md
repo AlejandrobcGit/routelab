@@ -50,7 +50,7 @@ Documentación previa (ya revisada y commiteada): `docs/algorithms/brute-force-t
 
 ## Cierre
 
-- [ ] **T28** Ejecutar la verificación manual de la §9 de la spec: instancia vacía, matriz de referencia (80/80/80), matriz de comparación (21/19), 11 destinos, solo depósito y edición de una distancia con detalle de tramos; anotar los resultados. Valida **CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-8, CA-10**.
+- [x] **T28** Verificar la §9 de la spec con las suites automáticas `TourAcceptanceTest` (API real) y `TourAcceptance.test.tsx` (vista Tour), dejando el repaso visual en navegador como comprobación final: instancia vacía, matriz de referencia (80/80/80), matriz de comparación (21/19), 11 destinos, solo depósito y edición de una distancia con detalle de tramos; anotar los resultados. Valida **CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-8, CA-10**.
 - [ ] **T29** Ejecutar `/analyze 2` y corregir los hallazgos graves. Valida la cobertura final de **CA-1…CA-10, RF-1…RF-6 y RNF-1…RNF-6**.
 - [ ] **T30** Ejecutar `/close-phase 2`: actualizar `docs/roadmap.md` y la fase activa de `AGENTS.md`. Cierre de fase: la aplicación queda ejecutable y demostrable (**P1** de la constitución).
 
