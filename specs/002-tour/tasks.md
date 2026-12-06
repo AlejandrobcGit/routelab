@@ -32,7 +32,7 @@ Documentación previa (ya revisada y commiteada): `docs/algorithms/brute-force-t
 
 - [x] **T14** Implementar los DTOs `TourRequest`, `TourResponse`, `TourResultResponse` y `TourLegResponse`, con `@JsonInclude` (`reason` `NON_NULL`, `details` `NON_EMPTY`). Valida **RF-4, RF-5, RNF-4**.
 - [x] **T15** Implementar `TourMapper`: request ↔ `TourInstance.fromRows(...)` y `TourResult` ↔ DTO, incluyendo `elapsedMillis` como parámetro del servicio. Valida **RF-4, RNF-4**.
-- [ ] **T16** Implementar `TourComparisonService`: orden fijo de las tres estrategias, una única instancia compartida, `System.nanoTime()` alrededor de cada `optimize` y redondeo a 3 decimales de ms. Valida **RF-2, RNF-3, RNF-4**.
+- [x] **T16** Implementar `TourComparisonService`: orden fijo de las tres estrategias, una única instancia compartida, `System.nanoTime()` alrededor de cada `optimize` y redondeo a 3 decimales de ms. Valida **RF-2, RNF-3, RNF-4**.
 - [ ] **T17** Implementar `TourController` (`POST /api/tour/compare`) y ampliar `ApiExceptionHandler` para `InvalidTourException` (400 `{error, message, details}`) e `INVALID_REQUEST`. Valida **RF-1, RF-4, CA-6, CA-9**.
 - [ ] **T18** Tests del `TourMapper`: matriz ↔ `TourInstance`, `TourResult` ↔ DTO, `destinations`/`distances` nulos → `INVALID_REQUEST`, celdas nulas y decimales. Valida **CA-9, RNF-4**.
 - [ ] **T19** Tests de integración con `RestTestClient`: 200 con tres filas, 200 con una fila `REJECTED`, 400 para cada código de `TourErrorCode`, 400 `INVALID_REQUEST` (cuerpo ausente/malformado y campos nulos), `elapsedMillis` finito, `SOLVED` sin `reason`/`details`, decimales y `RNF-3` (misma instancia). Valida **CA-5, CA-6, CA-9, RNF-3, RNF-4**.
