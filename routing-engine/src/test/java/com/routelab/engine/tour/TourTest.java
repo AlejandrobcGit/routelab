@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,6 +56,34 @@ class TourTest {
         assertAll(
                 () -> assertEquals(List.of("A", "B", "D", "C", "A"), tour.stops()),
                 () -> assertEquals(80.0, tour.totalDistance()));
+    }
+
+    @Test
+    void tour_startsAndEndsAtDepotAndVisitsEachDestinationOnce() {
+        // CA-4: la ruta de referencia empieza y acaba en A y contiene B, C y D una sola vez.
+        List<String> stops = referenceTour().stops();
+        List<String> interior = stops.subList(1, stops.size() - 1);
+
+        assertAll(
+                () -> assertEquals("A", stops.get(0)),
+                () -> assertEquals(stops.get(0), stops.get(stops.size() - 1)),
+                () -> assertEquals(3, interior.size()),
+                () -> assertEquals(Set.of("B", "C", "D"), Set.copyOf(interior)));
+    }
+
+    @Test
+    void totalDistance_matchesSumOfDecimalLegsWithinTolerance() {
+        // CA-8 / RNF-4: 1.5 + 2.25 + 3.75 + 0.5 = 8.0, comparado con tolerancia 1e-9.
+        Tour tour = new Tour(List.of("A", "B", "C", "D", "A"), List.of(
+                new TourLeg("A", "B", 1.5),
+                new TourLeg("B", "C", 2.25),
+                new TourLeg("C", "D", 3.75),
+                new TourLeg("D", "A", 0.5)));
+        double sum = tour.legs().stream().mapToDouble(TourLeg::distance).sum();
+
+        assertAll(
+                () -> assertEquals(8.0, tour.totalDistance()),
+                () -> assertEquals(sum, tour.totalDistance(), 1e-9));
     }
 
     @Test

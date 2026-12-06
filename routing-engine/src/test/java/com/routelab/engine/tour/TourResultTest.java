@@ -41,6 +41,20 @@ class TourResultTest {
     }
 
     @Test
+    void solved_legsFollowTheStopsInOrder() {
+        // RF-5 / CA-8: cada tramo conecta dos paradas consecutivas del recorrido.
+        TourResult result = TourResult.solved(TourStrategy.NEAREST_NEIGHBOR_TWO_OPT, referenceTour());
+        List<String> stops = result.tour().stops();
+
+        assertAll(
+                () -> assertEquals(stops.size() - 1, result.legs().size()),
+                () -> assertEquals(stops.subList(0, stops.size() - 1),
+                        result.legs().stream().map(TourLeg::from).toList()),
+                () -> assertEquals(stops.subList(1, stops.size()),
+                        result.legs().stream().map(TourLeg::to).toList()));
+    }
+
+    @Test
     void rejected_hasNoTourAndExplainsWithDetails() {
         Map<String, Object> details = Map.of("destinations", 11, "limit", 10);
 
