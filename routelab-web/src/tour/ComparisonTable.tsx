@@ -1,11 +1,6 @@
-import type { TourResult, TourStrategy } from './types'
+import type { TourResult } from './types'
+import { STRATEGY_LABELS } from './strategyLabels'
 import './ComparisonTable.css'
-
-const STRATEGY_LABELS: Record<TourStrategy, string> = {
-  BRUTE_FORCE: 'Fuerza bruta',
-  NEAREST_NEIGHBOR: 'Nearest Neighbor',
-  NEAREST_NEIGHBOR_TWO_OPT: 'Nearest Neighbor + 2-opt',
-}
 
 type Props = {
   results: TourResult[]

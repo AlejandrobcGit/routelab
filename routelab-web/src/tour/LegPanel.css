@@ -1,0 +1,35 @@
+.leg-panel {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.leg-panel h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.leg-panel table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.leg-panel th,
+.leg-panel td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.leg-panel__empty {
+  margin: 0;
+  color: var(--text-muted, #666);
+}
+
+.leg-panel__total {
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+
+.leg-panel--rejected p {
+  margin: 0;
+}
