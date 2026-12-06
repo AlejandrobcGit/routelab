@@ -1,0 +1,40 @@
+.tour-error-panel {
+  margin: 16px 24px;
+  padding: 16px;
+  border: 1px solid #b00020;
+  border-radius: 8px;
+  background: #fff5f6;
+  color: #7a0016;
+}
+
+.tour-error-panel h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.tour-error-panel p {
+  margin: 0 0 8px;
+}
+
+.tour-error-panel__code code {
+  font-weight: 600;
+}
+
+.tour-error-panel__details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.tour-error-panel__details > div {
+  display: contents;
+}
+
+.tour-error-panel__details dt {
+  font-weight: 600;
+}
+
+.tour-error-panel__details dd {
+  margin: 0;
+}

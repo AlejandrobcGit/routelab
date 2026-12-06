@@ -44,7 +44,7 @@ Documentación previa (ya revisada y commiteada): `docs/algorithms/brute-force-t
 - [x] **T22** Implementar `TourEditor.tsx`: rejilla editable con depósito fijo, triángulo superior, matriz simétrica, añadir/quitar destinos, aviso no bloqueante al 11.º y validación básica. Valida **RF-1, RF-6, CA-5**.
 - [x] **T23** Implementar `ComparisonTable.tsx`: tres filas con estrategia, ruta, distancia y tiempo; fila `REJECTED` con motivo. Valida **RF-4, CA-6**.
 - [x] **T24** Implementar `LegPanel.tsx`: tramos con su distancia y suma igual al total. Valida **RF-5, CA-8**.
-- [ ] **T25** Implementar `TourErrorPanel.tsx`: 400 con código, mensaje y `details`, `role="alert"` y ocultación de la tabla de comparación. Valida **CA-9**.
+- [x] **T25** Implementar `TourErrorPanel.tsx`: 400 con código, mensaje y `details`, `role="alert"` y ocultación de la tabla de comparación. Valida **CA-9**.
 - [ ] **T26** Integrar la vista Tour en `App.tsx` (selector o pestaña Graph/Tour) usando `TourEditor`, `ComparisonTable`, `LegPanel` y `TourErrorPanel`; editar la instancia limpia error y resultados. Valida **RF-6, CA-6**.
 - [ ] **T27** Tests de frontend (Vitest + RTL): matriz triangular, tres filas, fila rechazada, panel de error con `details`, error de red, edición que limpia, suma de tramos y estado vacío con botón deshabilitado. Valida **CA-6, CA-8, CA-9, RF-6**.
 
