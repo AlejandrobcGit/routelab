@@ -91,6 +91,26 @@ class BruteForceOptimizerTest {
     }
 
     @Test
+    void fourDestinations_returnTheLexicographicallySmallestOptimum() {
+        // Contraejemplo de docs/algorithms/brute-force-tsp.md §6: A-B 12, A-C 2, A-D 20,
+        // A-E 8, B-C 4, B-D 13, B-E 6, C-D 1, C-E 20, D-E 9. Varias rutas suman 30;
+        // la primera en orden lexicográfico es A→B→E→D→C→A (12+6+9+1+2).
+        List<List<Double>> rows = List.of(
+                List.of(0.0, 12.0, 2.0, 20.0, 8.0),
+                List.of(12.0, 0.0, 4.0, 13.0, 6.0),
+                List.of(2.0, 4.0, 0.0, 1.0, 20.0),
+                List.of(20.0, 13.0, 1.0, 0.0, 9.0),
+                List.of(8.0, 6.0, 20.0, 9.0, 0.0));
+
+        TourResult result = optimizer.optimize(
+                TourInstance.fromRows("A", List.of("B", "C", "D", "E"), rows));
+
+        assertAll(
+                () -> assertEquals(List.of("A", "B", "E", "D", "C", "A"), result.tour().stops()),
+                () -> assertEquals(30.0, result.totalDistance()));
+    }
+
+    @Test
     void withoutDestinations_returnsOnlyTheDepot() {
         // CA-10: [A], sin tramos y distancia 0.
         TourResult result = optimizer.optimize(
