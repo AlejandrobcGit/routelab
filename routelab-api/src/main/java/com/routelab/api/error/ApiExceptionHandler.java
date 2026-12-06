@@ -1,7 +1,9 @@
 package com.routelab.api.error;
 
 import com.routelab.api.graph.GraphMapper;
+import com.routelab.api.tour.TourMapper;
 import com.routelab.engine.graph.InvalidGraphException;
+import com.routelab.engine.tour.InvalidTourException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,11 +20,18 @@ import java.util.Map;
 public final class ApiExceptionHandler {
 
     private final GraphMapper mapper = new GraphMapper();
+    private final TourMapper tourMapper = new TourMapper();
 
     @ExceptionHandler(InvalidGraphException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiErrorResponse handleInvalidGraph(InvalidGraphException error) {
         return mapper.toErrorResponse(error);
+    }
+
+    @ExceptionHandler(InvalidTourException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiErrorResponse handleInvalidTour(InvalidTourException error) {
+        return tourMapper.toErrorResponse(error);
     }
 
     @ExceptionHandler(InvalidRequestException.class)

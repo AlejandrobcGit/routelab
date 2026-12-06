@@ -1,6 +1,8 @@
 package com.routelab.api.tour;
 
+import com.routelab.api.error.ApiErrorResponse;
 import com.routelab.api.error.InvalidRequestException;
+import com.routelab.engine.tour.InvalidTourException;
 import com.routelab.engine.tour.Tour;
 import com.routelab.engine.tour.TourInstance;
 import com.routelab.engine.tour.TourResult;
@@ -43,5 +45,10 @@ public final class TourMapper {
 
     public TourResponse toResponse(String depot, List<TourResultResponse> results) {
         return new TourResponse(depot, results);
+    }
+
+    /** Traduce un fallo de validación del motor al 400 del contrato sin reinterpretar textos. */
+    public ApiErrorResponse toErrorResponse(InvalidTourException error) {
+        return new ApiErrorResponse(error.errorCode().name(), error.reason(), error.details());
     }
 }
