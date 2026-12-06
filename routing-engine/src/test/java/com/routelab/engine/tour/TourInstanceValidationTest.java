@@ -181,6 +181,13 @@ class TourInstanceValidationTest {
         assertEquals(TourErrorCode.DISTANCE_MATRIX_SHAPE,
                 errorFor("A", List.of("B"), nullRowAndMissingCell).errorCode());
 
+        // Fila corta antes que celda nula: la forma se informa aunque otra fila tenga un null.
+        List<List<Double>> shortRowAndMissingCell = copyRows(oneDestinationRows());
+        shortRowAndMissingCell.get(1).remove(1);
+        shortRowAndMissingCell.get(0).set(1, null);
+        assertEquals(TourErrorCode.DISTANCE_MATRIX_SHAPE,
+                errorFor("A", List.of("B"), shortRowAndMissingCell).errorCode());
+
         // Celda ausente antes que valor no finito, aunque el NaN aparezca antes en la matriz.
         List<List<Double>> missingAndInvalid =
                 withCell(withCell(oneDestinationRows(), 0, 1, Double.NaN), 1, 0, null);

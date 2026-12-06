@@ -37,6 +37,22 @@ class TourInstanceTest {
     }
 
     @Test
+    void fromRows_acceptsTheReferenceMatrixAndIndexesEveryPair() {
+        // RF-1: la matriz de referencia es válida y cada par devuelve su distancia, en ambos sentidos.
+        TourInstance instance = TourInstance.fromRows("A", List.of("B", "C", "D"), referenceRows());
+
+        assertAll(
+                () -> assertEquals(10.0, instance.distance("A", "B")),
+                () -> assertEquals(15.0, instance.distance("A", "C")),
+                () -> assertEquals(20.0, instance.distance("A", "D")),
+                () -> assertEquals(35.0, instance.distance("B", "C")),
+                () -> assertEquals(25.0, instance.distance("B", "D")),
+                () -> assertEquals(30.0, instance.distance("C", "D")),
+                () -> assertEquals(10.0, instance.distance("B", "A")),
+                () -> assertEquals(3, instance.destinationCount()));
+    }
+
+    @Test
     void fromRows_indexesDistancesByNormalizedName() {
         TourInstance instance = TourInstance.fromRows(
                 " A ", List.of(" B ", "C", "D"), referenceRows());
