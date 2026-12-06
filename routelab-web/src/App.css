@@ -2,6 +2,17 @@ main {
   padding: 16px;
 }
 
+.view-switch {
+  display: flex;
+  gap: 8px;
+  padding: 16px 16px 0;
+}
+
+.view-switch button[aria-pressed='true'] {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 h1 {
   font-size: 32px;
   margin: 16px 0;
