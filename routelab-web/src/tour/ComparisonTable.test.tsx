@@ -50,6 +50,8 @@ describe('ComparisonTable (RF-4, CA-6)', () => {
     expect(within(table).getAllByText('A → B → D → C → A')).toHaveLength(3)
     expect(within(table).getAllByText('80')).toHaveLength(3)
     expect(within(table).getByText('0.4 ms')).toBeTruthy()
+    expect(within(table).getByText('0.03 ms')).toBeTruthy()
+    expect(within(table).getByText('0.05 ms')).toBeTruthy()
     expect(within(table).getAllByText('Resuelta')).toHaveLength(3)
   })
 

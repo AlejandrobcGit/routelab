@@ -98,6 +98,16 @@ function prepareSingleDestination() {
 }
 
 describe('vista Tour en App (RF-6, CA-6)', () => {
+  it('con la instancia vacía indica qué falta y deshabilita Comparar', () => {
+    render(<App />)
+    openTour()
+
+    expect(screen.getByText('Falta el depósito para comparar.')).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Comparar' }).hasAttribute('disabled'),
+    ).toBe(true)
+  })
+
   it('alterna Graph/Tour y compone editor, comparación y tramos', async () => {
     const fetchMock = vi.fn(async () => jsonResponse(referenceResponse))
     vi.stubGlobal('fetch', fetchMock)

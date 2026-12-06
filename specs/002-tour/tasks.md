@@ -46,7 +46,7 @@ Documentación previa (ya revisada y commiteada): `docs/algorithms/brute-force-t
 - [x] **T24** Implementar `LegPanel.tsx`: tramos con su distancia y suma igual al total. Valida **RF-5, CA-8**.
 - [x] **T25** Implementar `TourErrorPanel.tsx`: 400 con código, mensaje y `details`, `role="alert"` y ocultación de la tabla de comparación. Valida **CA-9**.
 - [x] **T26** Integrar la vista Tour en `App.tsx` (selector o pestaña Graph/Tour) usando `TourEditor`, `ComparisonTable`, `LegPanel` y `TourErrorPanel`; editar la instancia limpia error y resultados. Valida **RF-6, CA-6**.
-- [ ] **T27** Tests de frontend (Vitest + RTL): matriz triangular, tres filas, fila rechazada, panel de error con `details`, error de red, edición que limpia, suma de tramos y estado vacío con botón deshabilitado. Valida **CA-6, CA-8, CA-9, RF-6**.
+- [x] **T27** Tests de frontend (Vitest + RTL): matriz triangular, tres filas, fila rechazada, panel de error con `details`, error de red, edición que limpia, suma de tramos y estado vacío con botón deshabilitado. Valida **CA-6, CA-8, CA-9, RF-6**.
 
 ## Cierre
 

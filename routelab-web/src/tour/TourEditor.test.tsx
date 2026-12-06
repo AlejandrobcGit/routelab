@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TourEditor } from './TourEditor'
 import type { TourDraft } from './TourEditor'
@@ -69,6 +69,26 @@ describe('TourEditor (RF-1, RF-6, CA-5)', () => {
         [20, 25, 30, 0],
       ],
     })
+  })
+
+  it('refleja la mitad inferior con el mismo valor que el triángulo superior', () => {
+    renderEditor()
+    setDepot('A')
+    addDestination()
+    addDestination()
+
+    setDistance('A', 'B', '10')
+    setDistance('B', 'C', '35')
+
+    const table = screen.getByRole('table', { name: 'Matriz de distancias' })
+    const rows = within(table).getAllByRole('row')
+
+    // Fila 0 = cabecera; fila 1 = A, fila 2 = B, fila 3 = C.
+    const rowB = within(rows[2]).getAllByRole('cell')
+    expect(rowB[0].textContent).toBe('10')
+
+    const rowC = within(rows[3]).getAllByRole('cell')
+    expect(rowC[1].textContent).toBe('35')
   })
 
   it('añade y quita destinos manteniendo la matriz cuadrada', () => {
