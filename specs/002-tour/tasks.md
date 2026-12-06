@@ -42,7 +42,7 @@ Documentación previa (ya revisada y commiteada): `docs/algorithms/brute-force-t
 
 - [x] **T21** Crear `types.ts`, `api.ts` y `useCompareTour.ts`; extraer `ApiRequestError` a `src/api/` y reexportarlo desde `graph/api.ts`; llamada con TanStack Query. Valida **RF-6, CA-6**.
 - [x] **T22** Implementar `TourEditor.tsx`: rejilla editable con depósito fijo, triángulo superior, matriz simétrica, añadir/quitar destinos, aviso no bloqueante al 11.º y validación básica. Valida **RF-1, RF-6, CA-5**.
-- [ ] **T23** Implementar `ComparisonTable.tsx`: tres filas con estrategia, ruta, distancia y tiempo; fila `REJECTED` con motivo. Valida **RF-4, CA-6**.
+- [x] **T23** Implementar `ComparisonTable.tsx`: tres filas con estrategia, ruta, distancia y tiempo; fila `REJECTED` con motivo. Valida **RF-4, CA-6**.
 - [ ] **T24** Implementar `LegPanel.tsx`: tramos con su distancia y suma igual al total. Valida **RF-5, CA-8**.
 - [ ] **T25** Implementar `TourErrorPanel.tsx`: 400 con código, mensaje y `details`, `role="alert"` y ocultación de la tabla de comparación. Valida **CA-9**.
 - [ ] **T26** Integrar la vista Tour en `App.tsx` (selector o pestaña Graph/Tour) usando `TourEditor`, `ComparisonTable`, `LegPanel` y `TourErrorPanel`; editar la instancia limpia error y resultados. Valida **RF-6, CA-6**.
