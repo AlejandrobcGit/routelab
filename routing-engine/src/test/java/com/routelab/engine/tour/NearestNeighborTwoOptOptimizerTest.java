@@ -99,6 +99,30 @@ class NearestNeighborTwoOptOptimizerTest {
                 () -> assertEquals(12.5, result.totalDistance()));
     }
 
+    /** Contraejemplo de two-opt §6: NN y 2-opt se quedan en 10; el óptimo real es 9. */
+    private static TourInstance localOptimumInstance() {
+        return TourInstance.fromRows("A", List.of("B", "C", "D", "E"), List.of(
+                List.of(0.0, 3.0, 1.0, 3.0, 3.0),
+                List.of(3.0, 0.0, 1.0, 2.0, 2.0),
+                List.of(1.0, 1.0, 0.0, 3.0, 1.0),
+                List.of(3.0, 2.0, 3.0, 0.0, 3.0),
+                List.of(3.0, 2.0, 1.0, 3.0, 0.0)));
+    }
+
+    @Test
+    void localOptimum_stopsAtTenWhileTheRealOptimumIsNine() {
+        // CA-3 / two-opt §6: desde A→C→B→D→E→A (10) ninguna inversión mejora con δ < −EPS.
+        // La fuerza bruta demuestra que el óptimo es 9 en A→C→E→B→D→A.
+        TourResult heuristic = optimizer.optimize(localOptimumInstance());
+        TourResult optimal = new BruteForceOptimizer().optimize(localOptimumInstance());
+
+        assertAll(
+                () -> assertEquals(List.of("A", "C", "B", "D", "E", "A"),
+                        heuristic.tour().stops()),
+                () -> assertEquals(10.0, heuristic.totalDistance()),
+                () -> assertEquals(9.0, optimal.totalDistance()));
+    }
+
     @Test
     void neverWorsensTheNearestNeighborRoute() {
         // RNF-1 / doc §7: 2-opt solo aplica movimientos con δ < −EPS.
