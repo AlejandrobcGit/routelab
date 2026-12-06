@@ -26,7 +26,7 @@ Documentación previa (ya revisada y commiteada): `docs/algorithms/brute-force-t
 - [x] **T10** Tests de `NearestNeighborOptimizer`: referencia 80, comparación 21 (`A→D→C→B→A`), empates, determinismo y que nunca es mejor que el óptimo en instancias pequeñas. Valida **CA-2, CA-3, CA-7**.
 - [x] **T11** Tests de 2-opt: comparación 19 (`A→D→B→C→A`), nunca empeora, óptimo local 10 frente a 9, empates, cero/un destino, decimales y determinismo. Valida **CA-3, CA-7, CA-10, RNF-4**.
 - [x] **T12** Tests de propiedades y decimales: heurística nunca mejor que el óptimo en ≤ 8 nodos; 2-opt nunca empeora; matriz decimal `1.5/2.25/3.75/0.5/1.25/2.5` → 7.5/8.25/7.5; suma de tramos con tolerancia `1e-9`. Valida **RNF-4, CA-8**.
-- [ ] **T13** Comprobar la cobertura del motor con `mvn -pl routing-engine verify` y JaCoCo ≥ 80 %. Verificar que `routing-engine/pom.xml` no ha añadido dependencias. Valida **RNF-5, RNF-6**.
+- [x] **T13** Comprobar la cobertura del motor con `mvn -pl routing-engine verify` y JaCoCo ≥ 80 %. Verificar que `routing-engine/pom.xml` no ha añadido dependencias. Valida **RNF-5, RNF-6**.
 
 ## API
 
