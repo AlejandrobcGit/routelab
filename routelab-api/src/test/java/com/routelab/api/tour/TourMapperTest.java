@@ -12,6 +12,7 @@ import com.routelab.engine.tour.TourStatus;
 import com.routelab.engine.tour.TourStrategy;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -100,6 +101,49 @@ class TourMapperTest {
         assertAll(
                 () -> assertEquals(TourErrorCode.NEGATIVE_DISTANCE, error.errorCode()),
                 () -> assertEquals(Map.of("from", "A", "to", "B", "distance", -1.0), error.details()));
+    }
+
+    @Test
+    void toInstance_propagatesMissingDistanceDetailsForNullCell() {
+        // CA-9: una celda null en una matriz bien formada es MISSING_DISTANCE con el par ofensor.
+        TourRequest request = new TourRequest("A", List.of("B", "C"), List.of(
+                List.of(0.0, 10.0, 15.0),
+                Arrays.asList(10.0, 0.0, null),
+                Arrays.asList(15.0, null, 0.0)));
+
+        InvalidTourException error = assertThrows(InvalidTourException.class,
+                () -> mapper.toInstance(request));
+
+        assertAll(
+                () -> assertEquals(TourErrorCode.MISSING_DISTANCE, error.errorCode()),
+                () -> assertEquals(Map.of("from", "B", "to", "C"), error.details()),
+                () -> assertTrue(error.getMessage().contains("B-C"), error.getMessage()));
+    }
+
+    @Test
+    void toResultResponse_keepsDecimalDistancesWithoutTruncating() {
+        // RNF-4: la matriz decimal atraviesa el mapper sin redondear y la suma de tramos cuadra.
+        TourRequest request = new TourRequest("A", List.of("B", "C", "D"), List.of(
+                List.of(0.0, 1.5, 2.25, 3.75),
+                List.of(1.5, 0.0, 0.5, 1.25),
+                List.of(2.25, 0.5, 0.0, 2.5),
+                List.of(3.75, 1.25, 2.5, 0.0)));
+
+        TourInstance instance = mapper.toInstance(request);
+        TourResultResponse response = mapper.toResultResponse(
+                new BruteForceOptimizer().optimize(instance), 0.125);
+
+        double legsTotal = response.legs().stream()
+                .mapToDouble(TourLegResponse::distance)
+                .sum();
+
+        assertAll(
+                () -> assertEquals(1.5, instance.distance("A", "B"), 0.0),
+                () -> assertEquals(2.25, instance.distance("A", "C"), 0.0),
+                () -> assertEquals(2.5, instance.distance("C", "D"), 0.0),
+                () -> assertEquals(7.5, response.totalDistance(), 0.0),
+                () -> assertEquals(response.totalDistance(), legsTotal, 1e-9),
+                () -> assertEquals(0.125, response.elapsedMillis(), 0.0));
     }
 
     @Test
