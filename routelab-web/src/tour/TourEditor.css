@@ -1,0 +1,92 @@
+.tour-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.tour-editor h2 {
+  flex-basis: 100%;
+  font-size: 20px;
+  margin: 0;
+}
+
+.tour-editor__depot,
+.tour-editor__destination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-editor__destinations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.tour-editor__destinations legend {
+  padding: 0 4px;
+}
+
+.tour-editor__empty {
+  margin: 0;
+  color: var(--text-muted, #666);
+}
+
+.tour-editor__destination input,
+.tour-editor__depot input {
+  width: 9rem;
+}
+
+.tour-editor__add {
+  align-self: center;
+}
+
+.tour-editor__matrix {
+  border-collapse: collapse;
+}
+
+.tour-editor__matrix th,
+.tour-editor__matrix td {
+  padding: 4px;
+  text-align: center;
+}
+
+.tour-editor__matrix input {
+  width: 5rem;
+  text-align: right;
+}
+
+.tour-editor__matrix .tour-editor__mirror {
+  color: var(--text-muted, #666);
+}
+
+.tour-editor__warning,
+.tour-editor__validation {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.tour-editor__warning {
+  color: #8a5a00;
+}
+
+.tour-editor__validation {
+  color: #b00020;
+}
+
+.tour-editor__hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-muted, #666);
+}
+
+.tour-editor__compare {
+  align-self: center;
+}
