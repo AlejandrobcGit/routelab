@@ -26,14 +26,21 @@ public final class NearestNeighborTwoOptOptimizer implements RouteOptimizer {
     public TourResult optimize(TourInstance instance) {
         Objects.requireNonNull(instance, "instance");
 
-        Tour initial = nearestNeighbor.optimize(instance).tour();
+        TourResult initialResult = nearestNeighbor.optimize(instance);
+        if (initialResult.status() == TourStatus.REJECTED) {
+            // Si la ruta inicial no es representable, 2-opt tampoco puede comparar ganancias
+            // de forma fiable: se propaga el rechazo explicable (CA-11).
+            return TourResult.rejected(strategy(), initialResult.reason(),
+                    initialResult.details());
+        }
+        Tour initial = initialResult.tour();
         List<String> initialStops = initial.stops();
         List<String> route = new ArrayList<>(initialStops.subList(0, initialStops.size() - 1));
         int size = route.size();
 
         // Sin destinos (m = 1), uno (m = 2) o dos (m = 3) no hay tramo interior que invertir.
         if (size <= 3) {
-            return TourResult.solved(strategy(), initial);
+            return TourResult.fromTour(strategy(), initial);
         }
 
         boolean improved = true;
@@ -75,7 +82,7 @@ public final class NearestNeighborTwoOptOptimizer implements RouteOptimizer {
         List<String> stops = new ArrayList<>(route.size() + 1);
         stops.addAll(route);
         stops.add(instance.depot());
-        return TourResult.solved(strategy(), toTour(instance, stops));
+        return TourResult.fromTour(strategy(), toTour(instance, stops));
     }
 
     /** Compara las rutas resultantes de invertir (i,k) y (bestI,bestK) sin copiarlas. */

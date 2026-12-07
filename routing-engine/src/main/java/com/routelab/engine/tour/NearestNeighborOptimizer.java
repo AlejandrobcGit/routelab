@@ -26,7 +26,7 @@ public final class NearestNeighborOptimizer implements RouteOptimizer {
         Collections.sort(pending); // orden fijo: en un empate gana el menor nombre (PA-5)
 
         if (pending.isEmpty()) {
-            return TourResult.solved(strategy(), new Tour(List.of(depot), List.of()));
+            return TourResult.fromTour(strategy(), new Tour(List.of(depot), List.of()));
         }
 
         List<String> stops = new ArrayList<>(pending.size() + 2);
@@ -50,7 +50,7 @@ public final class NearestNeighborOptimizer implements RouteOptimizer {
         }
         stops.add(depot);
 
-        return TourResult.solved(strategy(), toTour(instance, stops));
+        return TourResult.fromTour(strategy(), toTour(instance, stops));
     }
 
     private static Tour toTour(TourInstance instance, List<String> stops) {

@@ -79,6 +79,25 @@ La petición es válida: la instancia con 11 destinos se acepta y las heurístic
 }
 ```
 
+### 200 — una estrategia rechazada por desbordamiento
+
+La instancia es válida (todas las celdas son finitas), pero la suma de los tramos de un recorrido desborda a `Infinity`. La fila afectada se rechaza; **nunca** se serializa un `double` no finito ni se devuelve un `500`.
+
+```json
+{
+  "strategy": "NEAREST_NEIGHBOR",
+  "status": "REJECTED",
+  "tour": null,
+  "totalDistance": 0,
+  "elapsedMillis": 0.03,
+  "legs": [],
+  "reason": "La distancia total del recorrido no es representable como número finito; reduce las distancias.",
+  "details": { "total": "Infinity", "limit": 1.7976931348623157E308 }
+}
+```
+
+`total` se serializa como string porque `Infinity` no es JSON válido; `limit` es `Double.MAX_VALUE`.
+
 ### 200 — sin destinos
 
 ```json
@@ -134,6 +153,7 @@ Los errores de dominio se traducen desde `InvalidTourException` y conservan sus 
 - La misma petición repetida devuelve la misma `tour` y el mismo `totalDistance` (`CA-7`). `elapsedMillis` puede variar.
 - `totalDistance` y `legs` se derivan de `Tour`; en `REJECTED` valen `0` y `[]`.
 - En `SOLVED` se omiten `reason` y `details`; en `REJECTED` ambos están presentes, con `details` como datos del rechazo.
+- Si la suma de tramos de una estrategia no es finita, esa fila es `REJECTED` (HTTP 200) con `details {total, limit}`; no se serializa `Infinity` ni se responde `500` (`CA-11`).
 - `destinations: []` es válido (sin destinos); `destinations: null` y `distances: null` se rechazan como `INVALID_REQUEST` con `details {field}`.
 - Se informa del primer error en este orden: campos nulos (`INVALID_REQUEST`) → `EMPTY_DEPOT` → nombres (`EMPTY_DESTINATION_NAME`, `DUPLICATE_NAME`) → `DISTANCE_MATRIX_SHAPE` → `MISSING_DISTANCE` → `INVALID_DISTANCE` → `NEGATIVE_DISTANCE` → `NON_ZERO_DIAGONAL` → `ASYMMETRIC_DISTANCE`.
 - Los nombres se guardan con `strip()`; los duplicados se comparan de forma exacta, sensible a mayúsculas y conservando los espacios internos.

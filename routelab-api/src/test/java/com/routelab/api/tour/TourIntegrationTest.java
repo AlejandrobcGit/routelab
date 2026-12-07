@@ -55,6 +55,32 @@ class TourIntegrationTest {
             }
             """;
 
+    /** CA-11: A-B, A-C y B-C valen 1e308; cualquier recorrido de 3 tramos desborda. */
+    private static final String OVERFLOW_REQUEST = """
+            {
+              "depot": "A",
+              "destinations": ["B", "C"],
+              "distances": [
+                [0,    1e308, 1e308],
+                [1e308, 0,    1e308],
+                [1e308, 1e308, 0   ]
+              ]
+            }
+            """;
+
+    /** A-B es enorme, el resto 0: el total es finito y la fila debe resolverse. */
+    private static final String FINITE_HUGE_REQUEST = """
+            {
+              "depot": "A",
+              "destinations": ["B", "C"],
+              "distances": [
+                [0,    1e308, 0],
+                [1e308, 0,    0],
+                [0,    0,     0]
+              ]
+            }
+            """;
+
     @LocalServerPort
     private int port;
 
@@ -175,6 +201,44 @@ class TourIntegrationTest {
                 () -> assertEquals(7.5, number(results.get(2), "totalDistance"), 1e-9),
                 () -> results.forEach(row -> assertEquals(
                         number(row, "totalDistance"), legsTotal(row), 1e-9)));
+    }
+
+    @Test
+    void compare_rejectsEachRowWhoseTotalOverflowsWithoutServerError() {
+        // CA-11: todas las celdas son finitas (1e308), pero la suma de tres tramos desborda a
+        // Infinity. Antes de la corrección se serializaba Infinity y la API devolvía un 500
+        // genérico; ahora cada fila se rechaza y la respuesta sigue siendo 200.
+        Map<?, ?> body = post(OVERFLOW_REQUEST, 200);
+        List<Map<?, ?>> results = results(body);
+
+        assertAll(
+                () -> assertEquals(3, results.size()),
+                () -> results.forEach(row -> assertAll(
+                        () -> assertEquals("REJECTED", row.get("status")),
+                        () -> assertTrue(row.containsKey("tour"), row.toString()),
+                        () -> assertNull(row.get("tour")),
+                        () -> assertEquals(0.0, number(row, "totalDistance")),
+                        () -> assertEquals(List.of(), row.get("legs")),
+                        () -> assertTrue(((String) row.get("reason"))
+                                        .contains("no es representable"),
+                                row.toString()),
+                        () -> assertEquals(Map.of("total", "Infinity",
+                                "limit", Double.MAX_VALUE), row.get("details")))));
+    }
+
+    @Test
+    void compare_solvesHugeDistancesWhenTheTotalStaysFinite() {
+        // El control de CA-11: una celda enorme no se rechaza si la suma sigue siendo finita.
+        List<Map<?, ?>> results = results(post(FINITE_HUGE_REQUEST, 200));
+
+        assertAll(
+                () -> assertEquals(3, results.size()),
+                () -> results.forEach(row -> assertAll(
+                        () -> assertEquals("SOLVED", row.get("status")),
+                        () -> assertEquals(1e308, number(row, "totalDistance")),
+                        () -> assertTrue(Double.isFinite(number(row, "totalDistance"))),
+                        () -> assertEquals(number(row, "totalDistance"), legsTotal(row)),
+                        () -> assertFalse(row.containsKey("details"), row.toString()))));
     }
 
     @Test

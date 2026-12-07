@@ -53,6 +53,24 @@ public record TourResult(
         return new TourResult(strategy, TourStatus.SOLVED, tour, null, Map.of());
     }
 
+    /**
+     * Resultado de una estrategia para un recorrido ya construido. Si la suma de los tramos
+     * desborda a `Infinity`, devuelve un rechazo explicable en lugar de un `SOLVED` que la API
+     * no podría serializar (`CA-11`).
+     */
+    public static TourResult fromTour(TourStrategy strategy, Tour tour) {
+        if (tour == null) {
+            throw new IllegalArgumentException("El recorrido del resultado es obligatorio.");
+        }
+        if (!Double.isFinite(tour.totalDistance())) {
+            return rejected(strategy,
+                    "La distancia total del recorrido no es representable como número finito; "
+                            + "reduce las distancias.",
+                    Map.of("total", "Infinity", "limit", Double.MAX_VALUE));
+        }
+        return solved(strategy, tour);
+    }
+
     public static TourResult rejected(TourStrategy strategy, String reason,
                                       Map<String, Object> details) {
         return new TourResult(strategy, TourStatus.REJECTED, null, reason, details);

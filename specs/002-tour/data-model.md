@@ -46,6 +46,7 @@ RouteOptimizer
 
 - La instancia llega **ya validada**; el optimizador puede asumir que es correcta.
 - Superar el límite de destinos **no es una excepción**: es un `TourResult` con `status = REJECTED`, para que el comparador pueda mostrar el motivo en la fila de esa estrategia sin abortar las demás (`RF-3`, `PA-4`, `CA-5`).
+- Un total no representable tampoco es una excepción: la estrategia afectada devuelve `REJECTED` y las demás siguen ejecutándose (`CA-11`).
 
 ## Invariantes
 
@@ -57,7 +58,7 @@ RouteOptimizer
 - En un `TourResult` con estado `SOLVED`: `stops[0] == stops[last] == depot`, cada destino aparece exactamente una vez en el interior, y `totalDistance()` es la suma de los tramos.
 - Con cero destinos: `stops = [depot]`, `legs = []`, `totalDistance() = 0` (`PA-7`, `CA-10`).
 - `SOLVED` ⇔ `tour != null` y `reason == null`; `REJECTED` ⇔ `tour == null` y `reason` no vacío.
-- En `SOLVED`, `legs().size() == stops.size() - 1` y `totalDistance() == Σ legs().distance`.
+- En `SOLVED`, `legs().size() == stops.size() - 1` y `totalDistance() == Σ legs().distance`, y `totalDistance()` es finito; si la suma desborda, el resultado es `REJECTED` (`CA-11`).
 - En `REJECTED`, `totalDistance() == 0` y `legs()` vacío.
 - `TourResult` no almacena `totalDistance` ni `legs`: los deriva de `tour`, de modo que `CA-8` se cumple por construcción.
 
@@ -118,6 +119,7 @@ Los pasos 1–2 los resuelve el mapper (`INVALID_REQUEST`); los pasos 3–11, `T
 | Situación | Representación | `details` |
 |---|---|---|
 | Más de 10 destinos y estrategia de fuerza bruta | `TourResult` con `status = REJECTED` (HTTP 200) | `{destinations: 11, limit: 10}` |
+| La suma de los tramos de un recorrido desborda a `Infinity` | `TourResult` con `status = REJECTED` (HTTP 200) | `{total: "Infinity", limit: 1.7976931348623157E308}` |
 | Cero destinos | `TourResult` con `status = SOLVED`, `tour = [depot]` | — |
 
-El primer caso es un resultado esperado del dominio (como «sin camino» en la Fase 1), no una entrada inválida: la instancia con 11 destinos es válida y las heurísticas deben seguir ejecutándose.
+Los dos primeros son resultados esperados del dominio (como «sin camino» en la Fase 1), no entradas inválidas: la instancia es válida y las demás estrategias deben seguir ejecutándose. El motivo del desbordamiento explica que hay que reducir las distancias.

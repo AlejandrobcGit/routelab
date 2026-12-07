@@ -49,10 +49,11 @@ Matriz de referencia (depósito = A): `A-B 10`, `A-C 15`, `A-D 20`, `B-C 35`, `B
 - **CA-8** El detalle de una ruta muestra la distancia de cada tramo y su suma es igual a la distancia total. (RF-5; US-2)
 - **CA-9** Una distancia negativa, una celda de distancia ausente (`null` en una matriz bien formada) o una matriz asimétrica se rechaza con un mensaje que identifica el par ofensor; una fila corta o nula se rechaza como error de forma (`DISTANCE_MATRIX_SHAPE`) identificando la fila. (RF-1)
 - **CA-10** Sin destinos se devuelve `[Depot]` con distancia 0; con un destino, la ruta es `Depot→X→Depot` con distancia `2 × d(Depot,X)`. (RF-1; US-2)
+- **CA-11** Si la suma de los tramos de un recorrido no es representable como `double` finito (desbordamiento a `Infinity`), la estrategia afectada devuelve `REJECTED` con un motivo legible y `details` con el total y el límite; las demás filas siguen disponibles y la API responde `200`, nunca un `500` ni un `Infinity` serializado. (RF-5, RNF-4)
 
 ## 7. Casos límite
 
-Instancia vacía (sin depósito) · sin destinos · un destino · dos destinos · empates de distancia · distancias decimales · distancia 0 · matriz incompleta · matriz asimétrica · distancia negativa o no finita · nombre de destino repetido o igual al depósito · 10 frente a 11 destinos · nombres con espacios o vacíos.
+Instancia vacía (sin depósito) · sin destinos · un destino · dos destinos · empates de distancia · distancias decimales · distancia 0 · matriz incompleta · matriz asimétrica · distancia negativa o no finita · suma de distancias que desborda a `Infinity` · nombre de destino repetido o igual al depósito · 10 frente a 11 destinos · nombres con espacios o vacíos.
 
 ## 8. Fuera de alcance
 

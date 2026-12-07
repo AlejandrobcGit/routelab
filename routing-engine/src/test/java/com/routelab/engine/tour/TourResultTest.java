@@ -55,6 +55,26 @@ class TourResultTest {
     }
 
     @Test
+    void fromTour_returnsRejected_whenTheTotalOverflows() {
+        // CA-11: celdas finitas, pero 1e308 + 1e308 desborda a Infinity.
+        Tour overflow = new Tour(List.of("A", "B", "A"), List.of(
+                new TourLeg("A", "B", 1e308),
+                new TourLeg("B", "A", 1e308)));
+
+        TourResult result = TourResult.fromTour(TourStrategy.BRUTE_FORCE, overflow);
+
+        assertAll(
+                () -> assertEquals(TourStatus.REJECTED, result.status()),
+                () -> assertNull(result.tour()),
+                () -> assertEquals(0.0, result.totalDistance()),
+                () -> assertTrue(result.legs().isEmpty()),
+                () -> assertTrue(result.reason().contains("no es representable"),
+                        result.reason()),
+                () -> assertEquals(Map.of("total", "Infinity", "limit", Double.MAX_VALUE),
+                        result.details()));
+    }
+
+    @Test
     void rejected_hasNoTourAndExplainsWithDetails() {
         Map<String, Object> details = Map.of("destinations", 11, "limit", 10);
 

@@ -39,7 +39,8 @@ public final class BruteForceOptimizer implements RouteOptimizer {
                     Map.of("destinations", count, "limit", MAX_DESTINATIONS));
         }
         if (count == 0) {
-            return TourResult.solved(strategy(), new Tour(List.of(instance.depot()), List.of()));
+            return TourResult.fromTour(strategy(),
+                    new Tour(List.of(instance.depot()), List.of()));
         }
 
         String depot = instance.depot();
@@ -48,15 +49,17 @@ public final class BruteForceOptimizer implements RouteOptimizer {
 
         do {
             double cost = cost(instance, depot, destinations);
+            // El primer candidato se acepta siempre, aunque su coste sea Infinity, para que un
+            // desbordamiento acabe en un rechazo explicable y no en un recorrido nulo (CA-11).
             // Mejora estricta con tolerancia: en un empate se conserva el primero, que es el
             // lexicográficamente menor porque next_permutation enumera en ese orden (PA-5).
-            if (cost < bestCost - EPS) {
+            if (bestStops == null || cost < bestCost - EPS) {
                 bestCost = cost;
                 bestStops = stopsFor(depot, destinations);
             }
         } while (nextPermutation(destinations));
 
-        return TourResult.solved(strategy(), toTour(instance, bestStops));
+        return TourResult.fromTour(strategy(), toTour(instance, bestStops));
     }
 
     private static double cost(TourInstance instance, String depot, List<String> order) {
