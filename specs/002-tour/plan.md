@@ -90,6 +90,7 @@ Puntos clave del flujo:
 | Matriz cuadrada completa `(N+1)×(N+1)` en el payload | Lista de aristas no dirigidas | Con aristas no dirigidas la asimetría **no se puede expresar** y `CA-9` no se podría verificar de extremo a extremo |
 | `TourInstance` valida al construir (`InvalidTourException` + `TourErrorCode`) | Validar en el controlador | Mismo patrón que la Fase 1; el motor queda autónomo (P2) y el optimizador puede asumir una entrada correcta |
 | Más de 10 destinos = `TourResult` con `REJECTED` (HTTP 200) | Error 400 `TOO_MANY_DESTINATIONS` | `PA-4`: la instancia es válida; el límite es de una estrategia y las heurísticas deben seguir ejecutándose |
+| Desbordamiento de la suma: `TourResult.fromTour` devuelve `REJECTED` con `{total:"Infinity", limit:Double.MAX_VALUE}` | Serializar `Infinity` (500) o rechazar la petición completa con 400 | `CA-11`: la instancia es válida; cada estrategia explica su rechazo en su fila y las demás siguen disponibles, con HTTP 200 |
 | `RouteOptimizer` con `strategy()` + `optimize(instance)`, sin excepciones de dominio | Interfaz genérica o `switch` por estrategia en el servicio | El comparador trata las tres igual y añadir el solver en la Fase 8 no obliga a tocar el servicio |
 | `Tour` guarda `stops` + `legs` y `totalDistance()` se deriva sumándolos; `TourResult` delega en `tour` | Duplicar `totalDistance`/`legs` en `TourResult` | `CA-8` se cumple por construcción y el mapper no puede leer una copia desincronizada |
 | Tiempo medido en la API con `System.nanoTime()` y redondeado a 3 decimales de ms (µs) | Medirlo dentro del motor o redondear a entero | Mantiene `TourResult` determinista (`CA-7`); resolución de µs, JSON estable y coherente con «orientativo» (`PA-6`) |
@@ -138,6 +139,7 @@ La complejidad de la fuerza bruta es la que justifica el límite de 10 destinos 
   - Precedencia: fila corta → `DISTANCE_MATRIX_SHAPE`; `null` en matriz correcta → `MISSING_DISTANCE`; fila nula → `DISTANCE_MATRIX_SHAPE` con `row`.
   - Nombres: `depot "A"` + destino `" A "` → `DUPLICATE_NAME`; `["B", " B "]` → `DUPLICATE_NAME`; `[" "]` → `EMPTY_DESTINATION_NAME`; `[" B "]` se guarda como `"B"` y la respuesta muestra `"B"`; `["A", "a"]` es válido.
   - `CA-10` cero destinos → `[depot]`, 0; un destino → `depot→X→depot`, `2·d`.
+  - `CA-11` total no finito → `REJECTED` con motivo y `details`; un tramo enorme con total finito sigue en `SOLVED`; caso mixto con la fuerza bruta resuelta y las heurísticas rechazadas.
 - Propiedades: la heurística nunca es mejor que el óptimo en instancias de ≤ 8 nodos; 2-opt nunca empeora la ruta de partida.
 - Contraejemplos documentados como test: 2-opt atrapado en 10 frente al óptimo 9 (`docs/algorithms/two-opt.md` §6); fuerza bruta de 4 destinos que distingue `next_permutation` de Heap, con óptimo 30 en `A→B→E→D→C→A` (`docs/algorithms/brute-force-tsp.md` §6).
 - Cobertura: JaCoCo ya está configurado con `LINE COVEREDRATIO ≥ 0.80`; `mvn verify` lo comprueba sin cambios.
@@ -148,6 +150,7 @@ La complejidad de la fuerza bruta es la que justifica el límite de 10 destinos 
 - Test de integración del endpoint con `RestTestClient`: 200 con tres filas, 200 con una fila `REJECTED`, 400 traducido por `ApiExceptionHandler` para cada código de `TourErrorCode`, 400 `INVALID_REQUEST` para JSON malformado o cuerpo ausente.
 - `elapsedMillis`: las tres filas devuelven un número finito `>= 0`; el test no compara su valor exacto.
 - Nulos: `destinations: null` y `distances: null` → 400 `INVALID_REQUEST`; `destinations: []` + `distances: [[0]]` → 200 `[depot]`; fila nula → `DISTANCE_MATRIX_SHAPE`; celda nula → `MISSING_DISTANCE`.
+- `CA-11` mixto: una fila `SOLVED` y las demás `REJECTED` en la misma respuesta 200; `CA-7`/`RNF-1`: dos peticiones idénticas devuelven la misma ruta y distancia.
 - `RNF-4`: petición con distancias decimales → 200, `totalDistance` con decimales y suma de tramos igual (tolerancia `1e-9`), sin truncar a entero.
 - `RNF-3`: test de `TourComparisonService` que verifica que las tres estrategias reciben la misma `TourInstance` (con espías o contador) y que la respuesta usa el mismo `depot`.
 - En `SOLVED` el JSON no incluye `reason` ni `details`; en `REJECTED` ambos están presentes.
@@ -190,7 +193,7 @@ Guion de la §9 de la spec: instancia vacía → matriz de referencia (80/80/80)
 | `RF-2` tres estrategias tras `RouteOptimizer` | `tour/` con los tres optimizadores |
 | `RF-3` límite de 10 destinos | `BruteForceOptimizer` devuelve `REJECTED` |
 | `RF-4` comparador con ruta, distancia y tiempo | `TourComparisonService` + `ComparisonTable` |
-| `RF-5` explicabilidad | `TourLeg` y `Tour.totalDistance()` |
+| `RF-5` explicabilidad | `TourLeg`, `Tour.totalDistance()` y `TourResult.fromTour` (rechazo por desbordamiento) |
 | `RNF-4` decimales, ms y suma | `double` en el motor, `EPS` en fuerza bruta y 2-opt, `TourComparisonService` (ms) y tests de `RNF-4` del §5 |
 | `RF-6` crear, editar y comparar desde la interfaz | `TourEditor` + `useCompareTour` |
 | `RNF-1` determinismo | Desempate lexicográfico en los tres algoritmos |

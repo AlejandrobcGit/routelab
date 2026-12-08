@@ -39,6 +39,18 @@ class TourOverflowTest {
                 List.of(0.0, 0.0, 0.0)));
     }
 
+    /**
+     * NN elige A-B-C-D-A (0 + 0 + 1e308 + 1e308 = Infinity); la fuerza bruta encuentra
+     * A-B-D-C-A (0 + 10 + 1e308 + 0 = 1e308, finito).
+     */
+    private static TourInstance mixedInstance() {
+        return TourInstance.fromRows("A", List.of("B", "C", "D"), List.of(
+                List.of(0.0, 0.0, 0.0, HUGE),
+                List.of(0.0, 0.0, 0.0, 10.0),
+                List.of(0.0, 0.0, 0.0, HUGE),
+                List.of(HUGE, 10.0, HUGE, 0.0)));
+    }
+
     private static void assertOverflowRejected(TourResult result) {
         assertAll(
                 () -> assertEquals(TourStatus.REJECTED, result.status()),
@@ -84,5 +96,23 @@ class TourOverflowTest {
                     () -> assertEquals(result.totalDistance(), result.legs().stream()
                             .mapToDouble(TourLeg::distance).sum()));
         }
+    }
+
+    @Test
+    void mixedInstance_solvesBruteForceAndRejectsOnlyTheHeuristicsWhoseRouteOverflows() {
+        // CA-11: la fila afectada se rechaza y las demás siguen disponibles.
+        TourResult bruteForceResult = bruteForce.optimize(mixedInstance());
+
+        assertAll(
+                () -> assertEquals(TourStatus.SOLVED, bruteForceResult.status()),
+                () -> assertEquals(HUGE, bruteForceResult.totalDistance()),
+                () -> assertTrue(Double.isFinite(bruteForceResult.totalDistance())),
+                () -> assertEquals(List.of("A", "B", "D", "C", "A"),
+                        bruteForceResult.tour().stops()),
+                () -> assertEquals(bruteForceResult.totalDistance(),
+                        bruteForceResult.legs().stream()
+                                .mapToDouble(TourLeg::distance).sum()),
+                () -> assertOverflowRejected(nearestNeighbor.optimize(mixedInstance())),
+                () -> assertOverflowRejected(twoOpt.optimize(mixedInstance())));
     }
 }

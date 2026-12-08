@@ -133,6 +133,7 @@ opción B; el código y los tests se actualizaron después.
 ## 9. Conclusión
 
 Verificación manual completada el 2026-12-07: guion §9 (6/6), batería de UI
-A1–A14 (14/14) y robustez R1–R4 (4/4). Los casos P1–P12 están cubiertos por
-`TourIntegrationTest`. El único hallazgo (H1) se corrigió con CA-11 y quedó
-verificado en vivo y con tests automáticos.
+A1–A14 (14/14) y robustez R1–R4 (4/4). Los casos P1–P11 están cubiertos por
+`TourIntegrationTest` y P12 (solo depósito) por `TourAcceptanceTest`. El único
+hallazgo (H1) se corrigió con CA-11 y quedó verificado en vivo y con tests
+automáticos.

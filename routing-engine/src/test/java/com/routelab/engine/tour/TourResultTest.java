@@ -54,14 +54,16 @@ class TourResultTest {
                         result.legs().stream().map(TourLeg::to).toList()));
     }
 
+    private static Tour overflowingTour() {
+        return new Tour(List.of("A", "B", "A"), List.of(
+                new TourLeg("A", "B", 1e308),
+                new TourLeg("B", "A", 1e308)));
+    }
+
     @Test
     void fromTour_returnsRejected_whenTheTotalOverflows() {
         // CA-11: celdas finitas, pero 1e308 + 1e308 desborda a Infinity.
-        Tour overflow = new Tour(List.of("A", "B", "A"), List.of(
-                new TourLeg("A", "B", 1e308),
-                new TourLeg("B", "A", 1e308)));
-
-        TourResult result = TourResult.fromTour(TourStrategy.BRUTE_FORCE, overflow);
+        TourResult result = TourResult.fromTour(TourStrategy.BRUTE_FORCE, overflowingTour());
 
         assertAll(
                 () -> assertEquals(TourStatus.REJECTED, result.status()),
@@ -72,6 +74,18 @@ class TourResultTest {
                         result.reason()),
                 () -> assertEquals(Map.of("total", "Infinity", "limit", Double.MAX_VALUE),
                         result.details()));
+    }
+
+    @Test
+    void solved_rejectsATourWhoseTotalIsNotFinite() {
+        // El invariante SOLVED => total finito se comprueba también al construir el resultado,
+        // no solo en fromTour: un SOLVED con Infinity nunca debe poder existir.
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> TourResult.solved(TourStrategy.BRUTE_FORCE, overflowingTour())),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new TourResult(TourStrategy.BRUTE_FORCE, TourStatus.SOLVED,
+                                overflowingTour(), null, Map.of())));
     }
 
     @Test

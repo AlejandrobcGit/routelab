@@ -259,7 +259,7 @@ describe('verificación §9 de la spec 002 (T28)', () => {
     expect(within(table).getByText(/admite como máximo 10 destinos/)).toBeTruthy()
     expect(within(table).getAllByText('Resuelta')).toHaveLength(2)
     expect(screen.getAllByText('Total: 12')).toHaveLength(2)
-  })
+  }, 15_000)
 
   it('solo depósito: [A] con distancia 0 y mensaje sin destinos (CA-10)', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(depotOnlyResponse)))

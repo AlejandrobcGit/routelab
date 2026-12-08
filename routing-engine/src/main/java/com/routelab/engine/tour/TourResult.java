@@ -27,6 +27,10 @@ public record TourResult(
             if (tour == null) {
                 throw new IllegalArgumentException("Un resultado SOLVED debe contener un recorrido.");
             }
+            if (!Double.isFinite(tour.totalDistance())) {
+                throw new IllegalArgumentException(
+                        "Un resultado SOLVED debe tener una distancia total finita.");
+            }
             if (reason != null) {
                 throw new IllegalArgumentException("Un resultado SOLVED no puede tener motivo.");
             }

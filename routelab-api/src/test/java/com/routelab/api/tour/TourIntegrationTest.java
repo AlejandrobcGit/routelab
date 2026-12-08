@@ -81,6 +81,22 @@ class TourIntegrationTest {
             }
             """;
 
+    /**
+     * CA-11 mixto: NN elige A-B-C-D-A (Infinity); la fuerza bruta encuentra A-B-D-C-A (1e308).
+     */
+    private static final String MIXED_OVERFLOW_REQUEST = """
+            {
+              "depot": "A",
+              "destinations": ["B", "C", "D"],
+              "distances": [
+                [0,     0,   0,     1e308],
+                [0,     0,   0,     10   ],
+                [0,     0,   0,     1e308],
+                [1e308, 10,  1e308, 0    ]
+              ]
+            }
+            """;
+
     @LocalServerPort
     private int port;
 
@@ -239,6 +255,54 @@ class TourIntegrationTest {
                         () -> assertTrue(Double.isFinite(number(row, "totalDistance"))),
                         () -> assertEquals(number(row, "totalDistance"), legsTotal(row)),
                         () -> assertFalse(row.containsKey("details"), row.toString()))));
+    }
+
+    @Test
+    void compare_keepsSolvedRowsWhenOnlySomeStrategiesOverflow() {
+        // CA-11: la fila afectada se rechaza y las demás siguen disponibles en la misma respuesta.
+        Map<?, ?> body = post(MIXED_OVERFLOW_REQUEST, 200);
+        List<Map<?, ?>> results = results(body);
+        Map<?, ?> bruteForce = results.get(0);
+
+        assertAll(
+                () -> assertEquals(3, results.size()),
+                () -> assertEquals("SOLVED", bruteForce.get("status")),
+                () -> assertEquals("A", ((List<?>) bruteForce.get("tour")).get(0)),
+                () -> assertEquals(1e308, number(bruteForce, "totalDistance")),
+                () -> assertTrue(Double.isFinite(number(bruteForce, "totalDistance"))),
+                () -> assertEquals(number(bruteForce, "totalDistance"),
+                        legsTotal(bruteForce)),
+                () -> assertFalse(bruteForce.containsKey("reason"), bruteForce.toString()),
+                () -> assertFalse(bruteForce.containsKey("details"), bruteForce.toString()),
+                () -> results.subList(1, 3).forEach(row -> assertAll(
+                        () -> assertEquals("REJECTED", row.get("status")),
+                        () -> assertTrue(row.containsKey("tour"), row.toString()),
+                        () -> assertNull(row.get("tour")),
+                        () -> assertEquals(0.0, number(row, "totalDistance")),
+                        () -> assertEquals(List.of(), row.get("legs")),
+                        () -> assertTrue(((String) row.get("reason"))
+                                        .contains("no es representable"), row.toString()),
+                        () -> assertEquals(Map.of("total", "Infinity",
+                                "limit", Double.MAX_VALUE), row.get("details")))));
+    }
+
+    @Test
+    void compare_returnsTheSameTourAndDistanceWhenTheSameRequestIsRepeated() {
+        // CA-7 / RNF-1: dos peticiones idénticas devuelven la misma ruta y distancia.
+        List<Map<?, ?>> first = results(post(REFERENCE_REQUEST, 200));
+        List<Map<?, ?>> second = results(post(REFERENCE_REQUEST, 200));
+
+        assertEquals(3, first.size());
+        assertEquals(3, second.size());
+        for (int i = 0; i < first.size(); i++) {
+            Map<?, ?> expected = first.get(i);
+            Map<?, ?> actual = second.get(i);
+            assertAll(
+                    () -> assertEquals(expected.get("strategy"), actual.get("strategy")),
+                    () -> assertEquals(expected.get("tour"), actual.get("tour")),
+                    () -> assertEquals(number(expected, "totalDistance"),
+                            number(actual, "totalDistance")));
+        }
     }
 
     @Test

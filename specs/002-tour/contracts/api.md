@@ -74,7 +74,7 @@ La petición es válida: la instancia con 11 destinos se acepta y las heurístic
   "totalDistance": 0,
   "elapsedMillis": 0,
   "legs": [],
-  "reason": "La fuerza bruta admite como máximo 10 destinos; la instancia tiene 11.",
+  "reason": "La fuerza bruta admite como máximo 10 destinos; se recibieron 11.",
   "details": { "destinations": 11, "limit": 10 }
 }
 ```
