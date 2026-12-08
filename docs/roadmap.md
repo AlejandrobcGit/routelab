@@ -7,7 +7,7 @@ Estados: ⬜ Pendiente · 🟦 Spec en borrador · 🟨 En curso · ✅ Completa
 | # | Fase | Problema introducido | Tecnología nueva | Resultado funcional | Spec | Estado |
 |---|---|---|---|---|---|---|
 | 1 | **Graph** | Camino mínimo (Dijkstra) | Java, Spring Boot, React, JUnit | Encontrar y visualizar el camino de menor coste en un grafo | `specs/001-graph` | ✅ |
-| 2 | **Tour** | TSP | — | Recorrido completo desde el depósito + comparador de algoritmos | `specs/002-tour` | 🟨 |
+| 2 | **Tour** | TSP | — | Recorrido completo desde el depósito + comparador de algoritmos | `specs/002-tour` | ✅ |
 | 3 | **Maps** | Ubicaciones reales, distancia por carretera | Leaflet, OSM, PostgreSQL, PostGIS, Flyway | Introducir ubicaciones reales y ver rutas en un mapa | `specs/003-maps` | 🟦 |
 | 4 | **Fleet** | VRP | — | Rutas separadas por vehículo, cada una con su color | `specs/004-fleet` | 🟦 |
 | 5 | **Capacity** | CVRP | — | Optimizar sin superar capacidades, con explicación de fallos | `specs/005-capacity` | 🟦 |

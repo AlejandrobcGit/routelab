@@ -1,6 +1,6 @@
 # Spec 002 — RouteLab Tour
 
-**Estado:** Aprobada · **Fase:** 2 · **Depende de:** 001
+**Estado:** Completada · **Fase:** 2 · **Depende de:** 001
 
 ## 1. Problema
 

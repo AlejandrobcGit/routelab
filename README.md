@@ -46,6 +46,8 @@ Flujo por fase (comandos de OpenCode en `.opencode/commands/`):
 
 ## Estado
 
-Fase activa: **002 — Tour** (spec, plan y tareas aprobados; siguiente paso `/implement 2`). Ver `docs/roadmap.md`.
+Fase activa: **003 — Maps** (spec en borrador; siguiente paso `/specify 3`). Ver `docs/roadmap.md`.
+
+**Fase 2 — Tour completada:** comparador de TSP con fuerza bruta, Nearest Neighbor y 2-opt sobre la misma instancia, con ruta, distancia, tiempos y tramos explicables. Aprendizajes: la fuerza bruta hace de oráculo, pero su coste factorial obliga a fijar un límite explícito (10 destinos); las heurísticas deben medirse contra el óptimo y 2-opt solo acepta mejoras estrictas; rechazar por estrategia los totales no finitos convierte un 500 opaco en un resultado explicable; la verificación manual y los tests de aceptación encontraron los extremos que los tests unitarios no cubrían.
 
 **Fase 1 — Graph completada:** Dijkstra propio sobre un grafo no dirigido, expuesto por API REST y editable en una interfaz SVG con resultados explicables. Aprendizajes: validar el grafo al construirlo evita estados inválidos; `PriorityQueue` con reinserción y desempate por nombre da un Dijkstra determinista sin `decrease-key`; separar motor y API permitió probar el algoritmo solo con JUnit; la verificación manual cerró el circuito UI → API.
